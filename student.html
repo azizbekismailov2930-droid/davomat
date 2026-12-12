@@ -2,9 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=3844a304-e059-44b4-afbd-4f4fbf42f4c6
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#060913" />
-  <title>ATTENDLY — Student Registration &amp; Classroom QR Check-In</title>
+  <title>ATTENDLY — Student Registration &amp; Face ID Check-In</title>
 
   <!-- Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1070,7 +1073,7 @@ select:focus,
 }
 
 /* =========================================================
-   3D QR SCANNER VIEW
+   3D FACE ID SCANNER VIEW
    ========================================================= */
 .scanner-layout {
   display: grid;
@@ -1088,39 +1091,78 @@ select:focus,
   background: #0d0907;
   border: 1.5px solid var(--border-strong);
   box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.75), 0 12px 28px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
 }
-.qr-reader-box {
+.faceid-ring-wrap {
+  position: relative;
+  width: 245px;
+  height: 245px;
+  border-radius: 50%;
+  padding: 7px;
+  background: conic-gradient(from 0deg, var(--border-strong), var(--accent-cyan), var(--border-strong));
+  box-shadow: 0 0 38px rgba(201, 138, 84, 0.25);
+  transition: all 0.35s var(--ease-spring);
+}
+.faceid-ring-wrap.scanning {
+  animation: faceIdRingSpin 1.8s linear infinite;
+  box-shadow: 0 0 48px rgba(227, 178, 125, 0.48);
+}
+.faceid-ring-wrap.verified {
+  background: var(--accent-emerald);
+  box-shadow: 0 0 52px rgba(46, 166, 122, 0.55);
+  animation: none;
+  transform: scale(1.03);
+}
+.faceid-ring-wrap.failed {
+  background: var(--accent-rose);
+  box-shadow: 0 0 45px rgba(220, 92, 92, 0.45);
+  animation: faceIdShake 0.4s ease;
+}
+@keyframes faceIdRingSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes faceIdCounterSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(-360deg); }
+}
+@keyframes faceIdShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+.faceid-video-mask {
+  position: relative;
   width: 100%;
-  min-height: 330px;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #090604;
 }
-.scanner-overlay-frame {
+.faceid-ring-wrap.scanning .faceid-video-mask {
+  animation: faceIdCounterSpin 1.8s linear infinite;
+}
+.faceid-video-mask video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+.faceid-reticle {
   position: absolute;
-  inset: 14%;
+  inset: 14px;
+  border-radius: 50%;
+  border: 2px dashed rgba(250, 244, 236, 0.38);
   pointer-events: none;
 }
-.scanner-overlay-frame .corner {
-  position: absolute;
-  width: 28px;
-  height: 28px;
+.faceid-ring-wrap.scanning .faceid-reticle {
   border-color: var(--accent-cyan);
-  border-style: solid;
 }
-.corner.tl { top: 0; left: 0; border-width: 3px 0 0 3px; border-top-left-radius: 8px; }
-.corner.tr { top: 0; right: 0; border-width: 3px 3px 0 0; border-top-right-radius: 8px; }
-.corner.bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-bottom-left-radius: 8px; }
-.corner.br { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-bottom-right-radius: 8px; }
-.scan-laser {
-  position: absolute;
-  left: 6%;
-  right: 6%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
-  box-shadow: 0 0 12px var(--accent-cyan);
-  animation: laserSweep 2.4s ease-in-out infinite;
-}
-@keyframes laserSweep {
-  0%, 100% { top: 8%; }
-  50% { top: 90%; }
+.faceid-ring-wrap.verified .faceid-reticle {
+  border: 3px solid #7be0b8;
 }
 
 .manual-scan-bar {
@@ -1506,8 +1548,8 @@ select:focus,
 }
 </style>
 
-  <!-- Camera QR Scanner Library -->
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <!-- Face ID AI Recognition Library -->
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js" defer></script>
 
   <!-- Student Portal Entry -->
   <script type="module">
@@ -1518,6 +1560,7 @@ import {
   getDoc,
   getDocs,
   setDoc,
+  updateDoc as updateDoc2,
   query,
   orderBy,
   where,
@@ -1599,10 +1642,12 @@ function getFirebaseHandles() {
   };
 }
 
-// src/js/qr-scanner.js
-var html5QrInstance = null;
+// src/js/faceid-scanner.js
+var FACE_MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/";
+var faceModelsLoaded = false;
+var faceCameraStream = null;
 var isScanning = false;
-var scanCooldown = false;
+
 function playScanTone(type = "success") {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1638,106 +1683,98 @@ function playScanTone(type = "success") {
   } catch (_) {
   }
 }
-function parseClassroomQrPayload(rawText) {
-  const trimmed = String(rawText || "").trim();
-  if (!trimmed) return { isClassroomQr: false, roomId: "" };
-  if (trimmed.startsWith("ATTENDLY_ROOM|")) {
-    const parts = trimmed.split("|");
-    return {
-      isClassroomQr: true,
-      roomId: (parts[1] || "CLASSROOM-1").trim()
-    };
+
+async function ensureFaceIdModelsLoaded() {
+  if (faceModelsLoaded) return;
+  if (typeof window.faceapi === "undefined") {
+    throw new Error("Face ID AI library failed to load. Check internet connection.");
   }
-  if (/^CLASSROOM/i.test(trimmed)) {
-    return {
-      isClassroomQr: true,
-      roomId: trimmed.toUpperCase()
-    };
-  }
-  try {
-    const parsedUrl = new URL(trimmed);
-    const roomParam = parsedUrl.searchParams.get("room") || parsedUrl.searchParams.get("checkin");
-    if (roomParam || parsedUrl.pathname.toLowerCase().includes("student.html")) {
-      return {
-        isClassroomQr: true,
-        roomId: (roomParam || "CLASSROOM-1").trim()
-      };
-    }
-  } catch (_) {
-  }
-  return { isClassroomQr: false, roomId: "" };
+  await Promise.all([
+    window.faceapi.nets.tinyFaceDetector.loadFromUri(FACE_MODEL_URL),
+    window.faceapi.nets.faceLandmark68Net.loadFromUri(FACE_MODEL_URL),
+    window.faceapi.nets.faceRecognitionNet.loadFromUri(FACE_MODEL_URL)
+  ]);
+  faceModelsLoaded = true;
 }
+
 async function populateCameraDevices() {
   const select = document.getElementById("camera-select");
-  if (!select || typeof window.Html5Qrcode === "undefined") return;
+  if (!select || !navigator.mediaDevices?.enumerateDevices) return;
   try {
-    const devices = await window.Html5Qrcode.getCameras();
-    if (devices && devices.length > 0) {
-      select.innerHTML = `<option value="">Auto Rear Camera (Mobile Preferred)</option>` + devices.map(
-        (d, i) => `<option value="${d.id}">${d.label || `Camera ${i + 1}`}</option>`
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const videoDevices = devices.filter((d) => d.kind === "videoinput");
+    if (videoDevices.length > 0) {
+      select.innerHTML = `<option value="">Auto Front Camera (Face ID Preferred)</option>` + videoDevices.map(
+        (d, i) => `<option value="${d.deviceId}">${d.label || `Camera ${i + 1}`}</option>`
       ).join("");
     }
   } catch (err) {
     console.warn("Camera enumeration deferred until permission prompt:", err);
   }
 }
-async function startQrCameraScanner({ onDecodedText }) {
-  if (isScanning) return;
+
+async function startFaceIdCamera() {
+  if (isScanning && faceCameraStream) return;
   if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
     throw new Error("Camera access requires HTTPS or localhost.");
   }
-  if (typeof window.Html5Qrcode === "undefined") {
-    throw new Error("QR Scanner library failed to load. Check internet connection.");
-  }
+  await ensureFaceIdModelsLoaded();
   const select = document.getElementById("camera-select");
   const selectedDeviceId = select ? select.value : "";
-  html5QrInstance = new window.Html5Qrcode("qr-reader");
-  const cameraConfig = selectedDeviceId ? { deviceId: { exact: selectedDeviceId } } : { facingMode: "environment" };
-  await html5QrInstance.start(
-    cameraConfig,
-    {
-      fps: 12,
-      qrbox: { width: 230, height: 230 },
-      aspectRatio: 1.333334
-    },
-    async (decodedText) => {
-      if (scanCooldown) return;
-      scanCooldown = true;
-      const badge = document.getElementById("scan-lock-badge");
-      if (badge) badge.textContent = "Verifying...";
-      try {
-        await onDecodedText(decodedText);
-      } finally {
-        setTimeout(() => {
-          scanCooldown = false;
-          if (badge) badge.textContent = "Scanning Active";
-        }, 3e3);
-      }
-    },
-    () => {
-    }
-  );
+  const videoConstraints = selectedDeviceId
+    ? { deviceId: { exact: selectedDeviceId }, width: { ideal: 640 }, height: { ideal: 640 } }
+    : { facingMode: "user", width: { ideal: 640 }, height: { ideal: 640 } };
+  faceCameraStream = await navigator.mediaDevices.getUserMedia({
+    video: videoConstraints,
+    audio: false
+  });
+  const videoEl = document.getElementById("faceid-video");
+  if (videoEl) {
+    videoEl.srcObject = faceCameraStream;
+    await videoEl.play();
+  }
   isScanning = true;
   await populateCameraDevices();
 }
-async function stopQrCameraScanner() {
-  if (!html5QrInstance || !isScanning) return;
-  try {
-    await html5QrInstance.stop();
-    await html5QrInstance.clear();
-  } catch (err) {
-    console.warn("Scanner stop warning:", err);
-  } finally {
-    isScanning = false;
-    scanCooldown = false;
+
+async function stopFaceIdCamera() {
+  if (faceCameraStream) {
+    faceCameraStream.getTracks().forEach((t) => t.stop());
+    faceCameraStream = null;
   }
+  const videoEl = document.getElementById("faceid-video");
+  if (videoEl) {
+    videoEl.srcObject = null;
+  }
+  isScanning = false;
 }
+
 function isCameraRunning() {
   return isScanning;
 }
 
+async function captureAveragedFaceDescriptor(videoEl) {
+  await ensureFaceIdModelsLoaded();
+  const samples = [];
+  for (let i = 0; i < 3; i++) {
+    const detection = await window.faceapi
+      .detectSingleFace(videoEl, new window.faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.55 }))
+      .withFaceLandmarks()
+      .withFaceDescriptor();
+    if (!detection) {
+      throw new Error("Face not clearly visible. Center your face inside the Face ID ring.");
+    }
+    samples.push(detection.descriptor);
+    await new Promise((r) => setTimeout(r, 170));
+  }
+  const avg = new Float32Array(128);
+  for (const vec of samples) {
+    for (let j = 0; j < 128; j++) avg[j] += vec[j] / samples.length;
+  }
+  return Array.from(avg);
+}
+
 // src/js/qr-generator.js
-import { doc, updateDoc, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 function generateQrToken() {
   const bytes = new Uint8Array(6);
   crypto.getRandomValues(bytes);
@@ -1797,7 +1834,8 @@ function saveStudentProfileLocally(studentObj) {
       fullName: studentObj.fullName,
       groupName: studentObj.groupName || "General Group",
       phone: studentObj.phone || "",
-      photoURL: studentObj.photoURL || ""
+      photoURL: studentObj.photoURL || "",
+      faceDescriptor: Array.isArray(studentObj.faceDescriptor) ? studentObj.faceDescriptor : []
     })
   );
 }
@@ -1816,7 +1854,7 @@ function showRegistrationView() {
   if (cameViaClassroomQrLink) {
     document.getElementById("classroom-qr-detected-banner")?.classList.remove("hidden");
     const submitBtn = document.getElementById("btn-register-student-submit");
-    if (submitBtn) submitBtn.textContent = "Register & Mark Me Present Now \u2192";
+    if (submitBtn) submitBtn.textContent = "Register & Mark Me Present Now →";
   }
 }
 function showCheckInView(student) {
@@ -1851,9 +1889,14 @@ async function loadGroupsAndStudents() {
   } catch (err) {
     console.warn("Could not load groups:", err);
   }
-  // Students look up their own profile by Student ID rather than downloading all student records publicly.
+  try {
+    const stuSnap = await getDocs(collection2(db, "students"));
+    allRegisteredStudents = stuSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  } catch (err) {
+    console.warn("Could not preload enrolled Face ID descriptors:", err);
+  }
 }
-async function markRegisteredStudentPresent(student, roomId = "CLASSROOM-1") {
+async function markRegisteredStudentPresent(student, roomId = "FACE-ID-PORTAL") {
   const { db } = getFirebaseHandles();
   if (!db) {
     showToast("Firebase is not initialized. Paste your keys in src/js/firebase.js.", "error");
@@ -1871,12 +1914,12 @@ async function markRegisteredStudentPresent(student, roomId = "CLASSROOM-1") {
         <div class="scan-outcome-card outcome-duplicate">
           <img src="${studentAvatar}" alt="${escapeHtml(student.fullName)}" class="outcome-avatar" style="border-color:var(--accent-amber);" onerror="this.src='${DEFAULT_AVATAR}'" />
           <span class="badge badge-warn" style="margin-bottom:0.5rem;">Already Checked In Today</span>
-          <h3 style="color:#fcd34d; font-size:1.25rem; margin-bottom:0.35rem;">Ushbu o\u2018quvchi bugun kelgan.</h3>
+          <h3 style="color:#fcd34d; font-size:1.25rem; margin-bottom:0.35rem;">Ushbu o‘quvchi bugun kelgan.</h3>
           <p><strong>${escapeHtml(student.fullName)}</strong> (${escapeHtml(student.groupName)})</p>
           <p class="muted">Arrival recorded at <strong class="font-mono">${escapeHtml(existing.arrivalTime)}</strong></p>
         </div>
       `);
-      showToast(`${student.fullName} \u2014 bugun allaqachon kelgan (${existing.arrivalTime}).`, "warn");
+      showToast(`${student.fullName} — bugun allaqachon kelgan (${existing.arrivalTime}).`, "warn");
       return;
     }
     const arrivalTime = getLocalCurrentTime();
@@ -1887,6 +1930,7 @@ async function markRegisteredStudentPresent(student, roomId = "CLASSROOM-1") {
       groupName: student.groupName || "General Group",
       photoURL: student.photoURL || "",
       roomId,
+      method: "FaceID",
       date: today,
       arrivalTime,
       status: "Present",
@@ -1901,9 +1945,9 @@ async function markRegisteredStudentPresent(student, roomId = "CLASSROOM-1") {
     renderScanOutcome(`
       <div class="scan-outcome-card outcome-success">
         <img src="${studentAvatar}" alt="${escapeHtml(student.fullName)}" class="outcome-avatar" onerror="this.src='${DEFAULT_AVATAR}'" />
-        <span class="badge badge-emerald" style="margin-bottom:0.5rem;">Present \u2022 Added to Came Students</span>
+        <span class="badge badge-emerald" style="margin-bottom:0.5rem;">Face ID Verified • Added to Came Students</span>
         <h3 style="font-size:1.3rem;">${escapeHtml(student.fullName)}</h3>
-        <p class="muted">Kelganligi qayd etildi \u2014 live on Admin Dashboard</p>
+        <p class="muted">Kelganligi qayd etildi — live on Admin Dashboard</p>
 
         <div class="outcome-meta-grid">
           <div class="outcome-meta-item">
@@ -1925,7 +1969,7 @@ async function markRegisteredStudentPresent(student, roomId = "CLASSROOM-1") {
         </div>
       </div>
     `);
-    showToast(`${student.fullName} \u2014 kelganlar ro\u2018yxatiga qo\u2018shildi (${arrivalTime})`, "success");
+    showToast(`${student.fullName} — kelganlar ro‘yxatiga qo‘shildi (${arrivalTime})`, "success");
   } catch (err) {
     playScanTone("error");
     renderScanOutcome(`
@@ -1937,26 +1981,132 @@ async function markRegisteredStudentPresent(student, roomId = "CLASSROOM-1") {
     showToast(err.message, "error");
   }
 }
-async function handleClassroomQrScanned(rawDecodedText) {
-  const { isClassroomQr, roomId } = parseClassroomQrPayload(rawDecodedText);
-  if (!isClassroomQr) {
+
+async function handleFaceIdVerification() {
+  const { db } = getFirebaseHandles();
+  const videoEl = document.getElementById("faceid-video");
+  const ringEl = document.getElementById("faceid-ring");
+  const badge = document.getElementById("scan-lock-badge");
+
+  if (!isCameraRunning() || !videoEl || !videoEl.srcObject) {
+    await startFaceIdCamera();
+    document.getElementById("btn-start-scanner")?.classList.add("hidden");
+    document.getElementById("btn-stop-scanner")?.classList.remove("hidden");
+  }
+
+  if (ringEl) ringEl.className = "faceid-ring-wrap scanning";
+  if (badge) {
+    badge.textContent = "Scanning Face ID...";
+    badge.className = "badge badge-cyan";
+  }
+
+  try {
+    const liveDescriptor = await captureAveragedFaceDescriptor(videoEl);
+
+    // Refresh student descriptors from Firestore to ensure latest enrollments are included
+    if (db) {
+      const snap = await getDocs(collection2(db, "students"));
+      allRegisteredStudents = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    }
+
+    // Check if activeStudent needs first-time Face ID enrollment
+    if (activeStudent) {
+      const latestActive = allRegisteredStudents.find((s) => s.studentId === activeStudent.studentId) || activeStudent;
+      if (!Array.isArray(latestActive.faceDescriptor) || latestActive.faceDescriptor.length !== 128) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 200;
+        canvas.height = 200;
+        canvas.getContext("2d").drawImage(videoEl, 0, 0, 200, 200);
+        const capturedPhoto = latestActive.photoURL || canvas.toDataURL("image/jpeg", 0.8);
+
+        if (db) {
+          await updateDoc2(doc2(db, "students", latestActive.studentId), {
+            faceDescriptor: liveDescriptor,
+            photoURL: capturedPhoto
+          });
+        }
+        latestActive.faceDescriptor = liveDescriptor;
+        latestActive.photoURL = capturedPhoto;
+        activeStudent = latestActive;
+        saveStudentProfileLocally(latestActive);
+        const avatarEl = document.getElementById("active-student-avatar");
+        if (avatarEl) avatarEl.src = capturedPhoto;
+
+        if (ringEl) ringEl.className = "faceid-ring-wrap verified";
+        if (badge) {
+          badge.textContent = "Face ID Enrolled";
+          badge.className = "badge badge-emerald";
+        }
+        showToast(`Face ID saved for ${latestActive.fullName}!`, "success");
+        await markRegisteredStudentPresent(latestActive, "FACE-ID-PORTAL");
+        return;
+      }
+    }
+
+    // Match live face against all enrolled students with Face ID descriptors
+    const enrolledList = allRegisteredStudents.filter(
+      (s) => Array.isArray(s.faceDescriptor) && s.faceDescriptor.length === 128
+    );
+
+    if (!enrolledList.length) {
+      throw new Error("No Face ID profiles enrolled yet. Register your name first.");
+    }
+
+    const labeledDescriptors = enrolledList.map(
+      (s) => new window.faceapi.LabeledFaceDescriptors(s.studentId, [new Float32Array(s.faceDescriptor)])
+    );
+    const matcher = new window.faceapi.FaceMatcher(labeledDescriptors, 0.44);
+    const bestMatch = matcher.findBestMatch(new Float32Array(liveDescriptor));
+
+    if (bestMatch.label === "unknown") {
+      if (ringEl) ringEl.className = "faceid-ring-wrap failed";
+      if (badge) {
+        badge.textContent = "Not Recognized";
+        badge.className = "badge badge-rose";
+      }
+      playScanTone("error");
+      renderScanOutcome(`
+        <div class="scan-outcome-card outcome-error">
+          <h3 style="color:#fca5a5; margin-bottom:0.35rem;">Face ID Not Recognized</h3>
+          <p class="muted">Your face did not match any enrolled student. Click <strong>Switch / Register Another Student</strong> to enroll your Face ID.</p>
+        </div>
+      `);
+      showToast("Face ID not recognized.", "error");
+      return;
+    }
+
+    const matchedStudent = enrolledList.find((s) => s.studentId === bestMatch.label);
+    if (matchedStudent) {
+      saveStudentProfileLocally(matchedStudent);
+      showCheckInView(matchedStudent);
+      if (ringEl) ringEl.className = "faceid-ring-wrap verified";
+      if (badge) {
+        badge.textContent = "Face ID Verified";
+        badge.className = "badge badge-emerald";
+      }
+      await markRegisteredStudentPresent(matchedStudent, "FACE-ID-PORTAL");
+    }
+  } catch (err) {
+    if (ringEl) ringEl.className = "faceid-ring-wrap failed";
+    if (badge) {
+      badge.textContent = "Scan Failed";
+      badge.className = "badge badge-rose";
+    }
     playScanTone("error");
     renderScanOutcome(`
       <div class="scan-outcome-card outcome-error">
-        <h3 style="color:#fca5a5; margin-bottom:0.35rem;">Invalid QR Code</h3>
-        <p class="muted">Please scan the official <strong>ATTENDLY Classroom QR Code</strong> posted in the classroom.</p>
+        <h3 style="color:#fca5a5; margin-bottom:0.35rem;">Face ID Scan Issue</h3>
+        <p class="muted">${escapeHtml(err.message)}</p>
       </div>
     `);
-    showToast("Invalid QR code. Scan the classroom wall QR.", "error");
-    return;
+    showToast(err.message, "error");
+  } finally {
+    setTimeout(() => {
+      if (ringEl) ringEl.className = "faceid-ring-wrap";
+    }, 3200);
   }
-  if (!activeStudent) {
-    showRegistrationView();
-    showToast("Register your name first, then scan the classroom QR.", "info");
-    return;
-  }
-  await markRegisteredStudentPresent(activeStudent, roomId);
 }
+
 function startClock() {
   const tick = () => {
     const el = document.getElementById("student-live-clock");
@@ -1995,7 +2145,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (saved) {
     showCheckInView(saved);
     if (cameViaClassroomQrLink && isFirebaseConfigured()) {
-      await markRegisteredStudentPresent(saved, roomFromUrl || "CLASSROOM-1");
+      await markRegisteredStudentPresent(saved, roomFromUrl || "FACE-ID-PORTAL");
     }
   } else {
     showRegistrationView();
@@ -2045,9 +2195,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
       saveStudentProfileLocally(studentProfile);
       showCheckInView(studentProfile);
-      showToast(`Welcome, ${studentProfile.fullName}! Profile saved.`, "success");
+      showToast(`Welcome, ${studentProfile.fullName}! Open camera to scan your Face ID.`, "success");
       if (cameViaClassroomQrLink) {
-        await markRegisteredStudentPresent(studentProfile, roomFromUrl || "CLASSROOM-1");
+        await markRegisteredStudentPresent(studentProfile, roomFromUrl || "FACE-ID-PORTAL");
       }
     } catch (err) {
       showToast(err.message, "error");
@@ -2085,7 +2235,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       saveStudentProfileLocally(found);
       showCheckInView(found);
       if (cameViaClassroomQrLink) {
-        await markRegisteredStudentPresent(found, roomFromUrl || "CLASSROOM-1");
+        await markRegisteredStudentPresent(found, roomFromUrl || "FACE-ID-PORTAL");
       }
     } catch (err) {
       showToast(err.message, "error");
@@ -2093,33 +2243,46 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   document.getElementById("btn-change-student")?.addEventListener("click", async () => {
     if (isCameraRunning()) {
-      await stopQrCameraScanner();
+      await stopFaceIdCamera();
     }
     clearSavedStudentProfile();
     activeStudent = null;
     showRegistrationView();
   });
   document.getElementById("btn-start-scanner")?.addEventListener("click", async () => {
+    const badge = document.getElementById("scan-lock-badge");
+    if (badge) {
+      badge.textContent = "Loading Face ID AI...";
+      badge.className = "badge badge-warn";
+    }
     try {
-      await startQrCameraScanner({
-        onDecodedText: async (decodedText) => {
-          await handleClassroomQrScanned(decodedText);
-        }
-      });
+      await startFaceIdCamera();
       document.getElementById("btn-start-scanner")?.classList.add("hidden");
       document.getElementById("btn-stop-scanner")?.classList.remove("hidden");
-      const badge = document.getElementById("scan-lock-badge");
       if (badge) {
-        badge.textContent = "Scanning Active";
+        badge.textContent = "Face ID Ready";
         badge.className = "badge badge-emerald";
       }
     } catch (err) {
+      if (badge) {
+        badge.textContent = "Camera Error";
+        badge.className = "badge badge-rose";
+      }
       showToast(err.message, "error");
+    }
+  });
+  document.getElementById("btn-verify-faceid")?.addEventListener("click", async () => {
+    const btn = document.getElementById("btn-verify-faceid");
+    if (btn) btn.disabled = true;
+    try {
+      await handleFaceIdVerification();
+    } finally {
+      if (btn) btn.disabled = false;
     }
   });
   document.getElementById("btn-stop-scanner")?.addEventListener("click", async () => {
     if (isCameraRunning()) {
-      await stopQrCameraScanner();
+      await stopFaceIdCamera();
     }
     document.getElementById("btn-start-scanner")?.classList.remove("hidden");
     document.getElementById("btn-stop-scanner")?.classList.add("hidden");
@@ -2131,13 +2294,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   document.getElementById("camera-select")?.addEventListener("change", async () => {
     if (isCameraRunning()) {
-      await stopQrCameraScanner();
+      await stopFaceIdCamera();
       try {
-        await startQrCameraScanner({
-          onDecodedText: async (decodedText) => {
-            await handleClassroomQrScanned(decodedText);
-          }
-        });
+        await startFaceIdCamera();
       } catch (err) {
         showToast(err.message, "error");
       }
@@ -2145,7 +2304,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   document.getElementById("btn-confirm-classroom-checkin")?.addEventListener("click", async () => {
     if (!activeStudent) return;
-    await markRegisteredStudentPresent(activeStudent, roomFromUrl || "CLASSROOM-1");
+    await markRegisteredStudentPresent(activeStudent, roomFromUrl || "FACE-ID-PORTAL");
   });
 });
 
@@ -2162,7 +2321,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230ea5e9%22/%3E%3Cpath%20d%3D%22M18%2034l10%2010%2018-22%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E" alt="Attendly Logo" style="width:38px; height:38px;" />
         <div>
           <span class="eyebrow" style="display:block; font-size:0.68rem;">STUDENT PORTAL</span>
-          <h1 style="font-size:1.25rem; font-weight:800;">ATTENDLY — Classroom Check-In</h1>
+          <h1 style="font-size:1.25rem; font-weight:800;">ATTENDLY — Face ID Check-In</h1>
         </div>
       </div>
 
@@ -2176,7 +2335,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <span id="student-fb-text">Firebase: Connecting...</span>
         </div>
         <div class="live-clock font-mono" id="student-live-clock">--:--:--</div>
-        <a href="./index.html" class="btn btn-sm btn-ghost">← Switch Role</a>
+        <a class='btn btn-sm btn-ghost' href='/'>← Switch Role</a>
       </div>
     </header>
 
@@ -2187,7 +2346,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     <!-- Banner shown when student opened page by scanning the Classroom Wall QR -->
     <div id="classroom-qr-detected-banner" class="inline-banner hidden" style="margin-bottom:1.25rem; background:rgba(6,182,212,0.14); border:1px solid rgba(6,182,212,0.4); color:#cffafe;">
-      <strong>Classroom QR Scanned!</strong> Complete your name below (first time only) to appear immediately in the Admin Dashboard's <strong>Came Students</strong> list.
+      <strong>Classroom Link Detected!</strong> Complete your name below (first time only) to appear immediately in the Admin Dashboard's <strong>Came Students</strong> list.
     </div>
 
     <!-- STEP 1: STUDENT REGISTRATION CARD (Shown until student registers on their phone) -->
@@ -2196,7 +2355,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div>
           <span class="badge badge-cyan" style="margin-bottom:0.4rem;">Step 1 • One-Time Registration</span>
           <h3>Register Your Name for Attendance</h3>
-          <p class="muted">Enter your details once. Whenever you scan the classroom QR code, your name will appear on the Admin Dashboard.</p>
+          <p class="muted">Enter your details once. Whenever you verify with Face ID, your name will appear on the Admin Dashboard.</p>
         </div>
       </div>
 
@@ -2219,7 +2378,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         </div>
 
         <button type="submit" id="btn-register-student-submit" class="btn btn-primary btn-block">
-          Register &amp; Continue to Classroom QR Scan →
+          Register &amp; Continue to Face ID Check-In →
         </button>
       </form>
 
@@ -2237,7 +2396,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       </div>
     </section>
 
-    <!-- STEP 2: REGISTERED STUDENT PASS + 1 CLASSROOM QR SCANNER -->
+    <!-- STEP 2: REGISTERED STUDENT PASS + FACE ID CHECK-IN SCANNER -->
     <section id="student-checkin-section" class="hidden">
       <!-- Active Student Pass Banner -->
       <div class="glass-panel card-pad" style="margin-bottom:1.25rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
@@ -2258,38 +2417,42 @@ document.addEventListener("DOMContentLoaded", async () => {
       </div>
 
       <div class="scanner-layout">
-        <!-- Left: Camera Scanner for the 1 Classroom QR Code -->
+        <!-- Left: Camera Scanner for Face ID Verification -->
         <article class="glass-panel card-pad">
           <div class="card-header">
             <div>
-              <h3>Scan Classroom QR Code</h3>
-              <p class="muted">Point your camera at the <strong>1 QR code on the classroom wall</strong> to mark yourself present.</p>
+              <h3>Face ID Check-In</h3>
+              <p class="muted">Look into the circular <strong>Face ID frame</strong> and tap <strong>Scan Face ID</strong> to mark yourself present.</p>
             </div>
             <div class="btn-row">
-              <button type="button" id="btn-start-scanner" class="btn btn-primary">Open Camera to Scan</button>
+              <button type="button" id="btn-start-scanner" class="btn btn-primary">Open Face ID Camera</button>
               <button type="button" id="btn-stop-scanner" class="btn btn-ghost hidden">Stop Camera</button>
             </div>
           </div>
 
           <div class="form-row-inline" style="margin-bottom:0.85rem;">
             <select id="camera-select" class="input-control" aria-label="Select camera">
-              <option value="">Auto Rear Camera (Mobile Preferred)</option>
+              <option value="">Auto Front Camera (Face ID Preferred)</option>
             </select>
           </div>
 
           <div class="scanner-viewport-wrap">
-            <div id="qr-reader" class="qr-reader-box"></div>
-            <div class="scanner-overlay-frame" aria-hidden="true">
-              <span class="corner tl"></span>
-              <span class="corner tr"></span>
-              <span class="corner bl"></span>
-              <span class="corner br"></span>
-              <div class="scan-laser"></div>
+            <div id="faceid-ring" class="faceid-ring-wrap">
+              <div class="faceid-video-mask">
+                <video id="faceid-video" autoplay muted playsinline></video>
+                <div class="faceid-reticle" aria-hidden="true"></div>
+              </div>
             </div>
           </div>
 
+          <div style="margin-top:0.9rem;">
+            <button type="button" id="btn-verify-faceid" class="btn btn-emerald btn-block">
+              Scan Face ID &amp; Mark Present
+            </button>
+          </div>
+
           <div id="direct-qr-confirm-bar" style="margin-top:0.9rem; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
-            <span class="muted" style="font-size:0.82rem;">Scanned the classroom QR with your phone's default camera?</span>
+            <span class="muted" style="font-size:0.82rem;">Opened via classroom check-in link?</span>
             <button type="button" id="btn-confirm-classroom-checkin" class="btn btn-sm btn-cyan">
               Confirm Classroom Check-In Now
             </button>
@@ -2303,21 +2466,23 @@ document.addEventListener("DOMContentLoaded", async () => {
               <h3>Attendance Status</h3>
               <p class="muted">Updates the Admin Dashboard in real time</p>
             </div>
-            <span id="scan-lock-badge" class="badge badge-neutral">Ready to Scan</span>
+            <span id="scan-lock-badge" class="badge badge-neutral">Ready for Face ID</span>
           </div>
 
           <div id="scan-result-panel" class="scan-result-idle">
             <div class="idle-ring">
               <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
-                <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
-                <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
-                <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
-                <rect x="7" y="7" width="10" height="10" rx="1"/>
+                <path d="M8 3H5a2 2 0 0 0-2 2v3"/>
+                <path d="M16 3h3a2 2 0 0 1 2 2v3"/>
+                <path d="M21 16v3a2 2 0 0 1-2 2h-3"/>
+                <path d="M3 16v3a2 2 0 0 0 2 2h3"/>
+                <circle cx="9" cy="10" r="1"/>
+                <circle cx="15" cy="10" r="1"/>
+                <path d="M9.5 15a3.5 3.5 0 0 0 5 0"/>
               </svg>
             </div>
-            <h4>Scan the Classroom QR</h4>
-            <p class="muted">Tap <strong>Open Camera to Scan</strong> and point at the classroom QR code to appear in the Admin Dashboard's <strong>Came Students</strong> list.</p>
+            <h4>Verify with Face ID</h4>
+            <p class="muted">Tap <strong>Open Face ID Camera</strong> and click <strong>Scan Face ID &amp; Mark Present</strong> to appear in the Admin Dashboard's <strong>Came Students</strong> list.</p>
           </div>
         </article>
       </div>
@@ -2348,3 +2513,4 @@ document.addEventListener("DOMContentLoaded", async () => {
   </script>
 </body>
 </html>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="3844a304-e059-44b4-afbd-4f4fbf42f4c6" data-app-host="app.netlify.com" data-account-tier="free"></script>
