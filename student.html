@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060913" />
+  <title>ATTENDLY — Student Registration &amp; Classroom QR Check-In</title>
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <style>
+:root {
+  --bg-canvas: #060913;
+  --bg-elevated: #0b1120;
+  --bg-glass: rgba(14, 22, 40, 0.74);
+  --bg-glass-hover: rgba(20, 31, 56, 0.86);
+  --bg-input: rgba(9, 14, 28, 0.85);
+
+  --accent-blue: #3b82f6;
+  --accent-blue-hover: #2563eb;
+  --accent-cyan: #06b6d4;
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-rose: #ef4444;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.26);
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-glass: 0 20px 50px -15px rgba(0, 0, 0, 0.65);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --sidebar-width: 264px;
+  --sidebar-collapsed: 78px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .kpi-value, .brand-name {
+  font-family: "Manrope", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.font-mono {
+  font-family: "JetBrains Mono", monospace;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Ambient Atmospheric Glows */
+.ambient-glow {
+  position: fixed;
+  border-radius: 999px;
+  filter: blur(130px);
+  pointer-events: none;
+  z-index: 0;
+}
+.ambient-glow-1 {
+  width: 520px;
+  height: 520px;
+  top: -160px;
+  left: -120px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.18), transparent 70%);
+}
+.ambient-glow-2 {
+  width: 480px;
+  height: 480px;
+  bottom: -140px;
+  right: -100px;
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.14), transparent 70%);
+}
+
+/* Glassmorphism Panel */
+.glass-panel {
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-glass);
+}
+
+.card-pad {
+  padding: 1.4rem;
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+.card-header h3, .card-header h4 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.muted {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.15rem;
+  border-radius: var(--radius-sm);
+  font-family: "Manrope", sans-serif;
+  font-weight: 600;
+  font-size: 0.875rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.18s var(--ease-spring), background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-block {
+  width: 100%;
+}
+.btn-sm {
+  padding: 0.42rem 0.8rem;
+  font-size: 0.8rem;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-blue), #2563eb);
+  color: #fff;
+  box-shadow: 0 8px 24px -6px rgba(59, 130, 246, 0.55);
+}
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #4f8ff7, #1d4ed8);
+}
+.btn-cyan {
+  background: linear-gradient(135deg, var(--accent-cyan), #0284c7);
+  color: #fff;
+  box-shadow: 0 8px 24px -6px rgba(6, 182, 212, 0.45);
+}
+.btn-emerald {
+  background: linear-gradient(135deg, var(--accent-emerald), #059669);
+  color: #fff;
+  box-shadow: 0 8px 24px -6px rgba(16, 185, 129, 0.45);
+}
+.btn-secondary {
+  background: rgba(59, 130, 246, 0.14);
+  color: #93c5fd;
+  border-color: rgba(59, 130, 246, 0.3);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(59, 130, 246, 0.24);
+}
+.btn-danger {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+.btn-danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.25);
+}
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  border-color: var(--border-subtle);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--text-primary);
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+
+.btn-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+/* Form Controls */
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+.form-group label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+input[type="search"],
+input[type="date"],
+input[type="month"],
+input[type="time"],
+input[type="file"],
+select,
+.input-control {
+  width: 100%;
+  padding: 0.62rem 0.88rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+input:focus,
+select:focus,
+.input-control:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+
+.row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.checkbox-row input {
+  margin-top: 0.2rem;
+  accent-color: var(--accent-blue);
+}
+
+.divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 1.25rem 0;
+}
+
+/* Badges & Status Chips */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.badge-blue {
+  background: rgba(59, 130, 246, 0.16);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.28);
+}
+.badge-cyan {
+  background: rgba(6, 182, 212, 0.16);
+  color: #67e8f9;
+  border: 1px solid rgba(6, 182, 212, 0.28);
+}
+.badge-emerald {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
+.badge-warn {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
+.badge-rose {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.28);
+}
+.badge-neutral {
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.78rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--border-subtle);
+}
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+.chip-ok .status-dot {
+  background: var(--accent-emerald);
+  box-shadow: 0 0 10px var(--accent-emerald);
+}
+.chip-warn .status-dot {
+  background: var(--accent-amber);
+}
+.chip-err .status-dot {
+  background: var(--accent-rose);
+}
+
+/* =========================================================
+   AUTH SCREEN
+   ========================================================= */
+.auth-screen {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.auth-card {
+  width: 100%;
+  max-width: 450px;
+  padding: 2.1rem;
+}
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 0.85rem;
+}
+.brand-logo-lg {
+  width: 48px;
+  height: 48px;
+}
+.eyebrow {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--accent-cyan);
+}
+.auth-title {
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.auth-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-bottom: 1.35rem;
+}
+.segmented-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: rgba(6, 9, 19, 0.7);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 1.25rem;
+}
+.seg-tab {
+  padding: 0.5rem;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: "Manrope", sans-serif;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.seg-tab.active {
+  background: var(--accent-blue);
+  color: #fff;
+}
+.inline-banner {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  margin-bottom: 1rem;
+}
+.banner-warn {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fde68a;
+}
+.banner-danger {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fecaca;
+}
+
+/* =========================================================
+   APP SHELL & SIDEBAR
+   ========================================================= */
+.app-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  background: rgba(9, 14, 27, 0.92);
+  backdrop-filter: blur(24px);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  padding: 1.15rem 0.85rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  transition: width 0.25s var(--ease-spring);
+  z-index: 30;
+}
+.sidebar.collapsed {
+  width: var(--sidebar-collapsed);
+}
+.sidebar.collapsed .brand-text,
+.sidebar.collapsed .nav-item span,
+.sidebar.collapsed .nav-pill,
+.sidebar.collapsed .admin-meta,
+.sidebar.collapsed #btn-logout {
+  display: none;
+}
+.sidebar.collapsed .sidebar-header {
+  justify-content: center;
+}
+.sidebar.collapsed .nav-item {
+  justify-content: center;
+  padding: 0.72rem;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.35rem 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.brand-cluster {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+}
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+.brand-name {
+  display: block;
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1.1;
+}
+.brand-tag {
+  font-size: 0.72rem;
+  color: var(--accent-cyan);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  margin-top: 1.15rem;
+  flex: 1;
+  overflow-y: auto;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.78rem;
+  width: 100%;
+  padding: 0.68rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: "Manrope", sans-serif;
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.nav-item svg {
+  flex-shrink: 0;
+}
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+}
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.2), rgba(6, 182, 212, 0.08));
+  color: #fff;
+  border-color: rgba(59, 130, 246, 0.35);
+}
+.nav-pill {
+  margin-left: auto;
+  background: var(--accent-emerald);
+  color: #042f2e;
+  font-weight: 800;
+  font-size: 0.72rem;
+  padding: 0.1rem 0.48rem;
+  border-radius: 999px;
+}
+
+.sidebar-footer {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.admin-card {
+  display: flex;
+  align-items: center;
+  gap: 0.68rem;
+}
+.admin-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 0.82rem;
+  color: #fff;
+  flex-shrink: 0;
+}
+.admin-meta {
+  overflow: hidden;
+}
+.admin-meta strong {
+  display: block;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.admin-meta span {
+  font-size: 0.72rem;
+  color: var(--accent-emerald);
+}
+
+/* Main Workspace & Topbar */
+.main-workspace {
+  flex: 1;
+  min-width: 0;
+  padding: 1.25rem 1.75rem 2.5rem;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.page-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.live-clock {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+  color: var(--accent-cyan);
+}
+
+.view-section {
+  display: none;
+  animation: fadeSlideIn 0.25s var(--ease-spring);
+}
+.view-section.active {
+  display: block;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+}
+.kpi-card {
+  padding: 1.15rem 1.25rem;
+  transition: transform 0.22s var(--ease-spring), border-color 0.22s ease;
+}
+.kpi-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(59, 130, 246, 0.35);
+}
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+.kpi-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.kpi-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.icon-blue { background: rgba(59, 130, 246, 0.16); color: var(--accent-blue); }
+.icon-emerald { background: rgba(16, 185, 129, 0.16); color: var(--accent-emerald); }
+.icon-rose { background: rgba(239, 68, 68, 0.16); color: var(--accent-rose); }
+.icon-cyan { background: rgba(6, 182, 212, 0.16); color: var(--accent-cyan); }
+
+.kpi-value {
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 0.35rem;
+}
+.text-emerald { color: var(--accent-emerald); }
+.text-rose { color: var(--accent-rose); }
+.text-cyan { color: var(--accent-cyan); }
+.kpi-foot {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* Charts & Splits */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 1.15rem;
+  margin-bottom: 1.35rem;
+}
+.span-2 {
+  grid-column: span 2;
+}
+.chart-box {
+  position: relative;
+  height: 240px;
+  width: 100%;
+}
+.chart-box-wide {
+  height: 220px;
+}
+
+.split-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.15rem;
+}
+.split-1-2 {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+.stack-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+/* Feed List */
+.feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.feed-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.72rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: rgba(9, 14, 28, 0.6);
+  border: 1px solid var(--border-subtle);
+}
+.feed-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.feed-left strong {
+  display: block;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.feed-left span {
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+}
+
+/* Toolbars & Data Tables */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.15rem;
+  margin-bottom: 1.15rem;
+  flex-wrap: wrap;
+}
+.toolbar-filters {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  flex: 1;
+}
+.toolbar-filters .input-control {
+  max-width: 230px;
+}
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.count-pill {
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(59, 130, 246, 0.28);
+  font-size: 0.85rem;
+}
+.count-pill strong {
+  color: var(--accent-cyan);
+  font-family: "Manrope", sans-serif;
+  font-size: 1rem;
+  margin-left: 0.25rem;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.data-table th {
+  padding: 0.9rem 1.1rem;
+  font-family: "Manrope", sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  font-size: 0.88rem;
+  vertical-align: middle;
+}
+.data-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+.data-table tbody tr:hover {
+  background: rgba(59, 130, 246, 0.06);
+}
+.text-right {
+  text-align: right;
+}
+.empty-cell, .empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.student-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.avatar-sm {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border-strong);
+  background: #1e293b;
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   QR SCANNER VIEW
+   ========================================================= */
+.scanner-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+.scanner-viewport-wrap {
+  position: relative;
+  width: 100%;
+  min-height: 330px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #03050b;
+  border: 1px solid var(--border-strong);
+}
+.qr-reader-box {
+  width: 100%;
+  min-height: 330px;
+}
+.scanner-overlay-frame {
+  position: absolute;
+  inset: 14%;
+  pointer-events: none;
+}
+.scanner-overlay-frame .corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-color: var(--accent-cyan);
+  border-style: solid;
+}
+.corner.tl { top: 0; left: 0; border-width: 3px 0 0 3px; border-top-left-radius: 8px; }
+.corner.tr { top: 0; right: 0; border-width: 3px 3px 0 0; border-top-right-radius: 8px; }
+.corner.bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-bottom-left-radius: 8px; }
+.corner.br { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-bottom-right-radius: 8px; }
+.scan-laser {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+  box-shadow: 0 0 12px var(--accent-cyan);
+  animation: laserSweep 2.4s ease-in-out infinite;
+}
+@keyframes laserSweep {
+  0%, 100% { top: 8%; }
+  50% { top: 90%; }
+}
+
+.manual-scan-bar {
+  display: flex;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.scan-result-idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3rem 1.5rem;
+  border-radius: var(--radius-md);
+  background: rgba(9, 14, 28, 0.55);
+  border: 1px dashed var(--border-strong);
+}
+.idle-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(59, 130, 246, 0.14);
+  color: var(--accent-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.scan-outcome-card {
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  text-align: center;
+  animation: fadeSlideIn 0.25s var(--ease-spring);
+}
+.outcome-success {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.38);
+}
+.outcome-duplicate {
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+}
+.outcome-error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.38);
+}
+.outcome-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto 0.85rem;
+  border: 3px solid var(--accent-emerald);
+}
+.outcome-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin-top: 1.1rem;
+  text-align: left;
+}
+.outcome-meta-item {
+  padding: 0.6rem 0.8rem;
+  border-radius: 9px;
+  background: rgba(6, 9, 19, 0.65);
+  border: 1px solid var(--border-subtle);
+}
+.outcome-meta-item span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.outcome-meta-item strong {
+  font-size: 0.88rem;
+}
+
+/* Groups Grid */
+.groups-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.95rem;
+}
+.group-card {
+  padding: 1.1rem;
+  border-radius: var(--radius-md);
+  background: rgba(9, 14, 28, 0.68);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.group-card:hover {
+  border-color: rgba(6, 182, 212, 0.4);
+  transform: translateY(-2px);
+}
+
+/* Reports Filter Grid */
+.report-filters-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 6, 15, 0.78);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 60;
+}
+.modal-box {
+  width: 100%;
+  max-width: 520px;
+  padding: 1.5rem;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.15rem;
+}
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+}
+
+/* Printable QR Card */
+.qr-id-card {
+  background: linear-gradient(160deg, #0f172a, #060913);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: 18px;
+  padding: 1.5rem;
+  text-align: center;
+}
+.qr-id-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.1rem;
+}
+.qr-id-brand {
+  font-family: "Manrope", sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--accent-cyan);
+  font-size: 0.85rem;
+}
+.qr-canvas-box {
+  width: 210px;
+  height: 210px;
+  margin: 0 auto 1rem;
+  padding: 12px;
+  background: #ffffff;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.qr-canvas-box img,
+.qr-canvas-box canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+.qr-card-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.qr-card-id {
+  color: var(--accent-cyan);
+  font-size: 0.9rem;
+  margin-top: 0.2rem;
+}
+.qr-card-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.65rem;
+}
+
+.checklist-box {
+  max-height: 250px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.checklist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(9, 14, 28, 0.65);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Toasts */
+.toast-container {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  z-index: 90;
+  max-width: 370px;
+}
+.toast {
+  padding: 0.85rem 1.05rem;
+  border-radius: var(--radius-sm);
+  background: rgba(12, 19, 36, 0.96);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.55);
+  font-size: 0.86rem;
+  animation: fadeSlideIn 0.22s var(--ease-spring);
+}
+.toast-success { border-left: 4px solid var(--accent-emerald); }
+.toast-error { border-left: 4px solid var(--accent-rose); }
+.toast-warn { border-left: 4px solid var(--accent-amber); }
+.toast-info { border-left: 4px solid var(--accent-blue); }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-qr-card,
+  #printable-qr-card * {
+    visibility: visible;
+  }
+  #printable-qr-card {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 320px;
+    border: 2px solid #0f172a;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+.mobile-only {
+  display: none;
+}
+
+@media (max-width: 1280px) {
+  .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .report-filters-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .charts-grid,
+  .split-2,
+  .split-1-2,
+  .scanner-layout {
+    grid-template-columns: 1fr;
+  }
+  .span-2 {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .mobile-only {
+    display: inline-flex;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: -100%;
+    top: 0;
+    bottom: 0;
+    width: 265px;
+    transition: left 0.25s var(--ease-spring);
+  }
+  .sidebar.mobile-open {
+    left: 0;
+  }
+
+  .main-workspace {
+    padding: 1rem 1rem 5.25rem;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .report-filters-grid,
+  .row-2,
+  .outcome-meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar-filters .input-control {
+    max-width: 100%;
+  }
+
+  .manual-scan-bar {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .page-title {
+    font-size: 1.25rem;
+  }
+}
+
+</style>
+
+  <!-- Camera QR Scanner Library -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+
+  <!-- Student Portal Entry -->
+  <script type="module">
+// src/js/student-portal.js
+import {
+  collection as collection2,
+  doc as doc2,
+  getDoc,
+  getDocs,
+  setDoc,
+  query,
+  orderBy,
+  where,
+  serverTimestamp as serverTimestamp2
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// src/js/firebase.js
+import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getStorage } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+import { getFunctions } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+var STORAGE_KEY = "attendly_firebase_config_v1";
+var DEFAULT_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDP4eSnxkSPBLPFOUUvAeHCvqdc8ItqkSM",
+  authDomain: "davomat-3f0bf.firebaseapp.com",
+  databaseURL: "https://davomat-3f0bf-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "davomat-3f0bf",
+  storageBucket: "davomat-3f0bf.firebasestorage.app",
+  messagingSenderId: "454188882072",
+  appId: "1:454188882072:web:398c74e90b36bbc643d8ed"
+};
+function getActiveFirebaseConfig() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.apiKey && parsed.projectId) {
+        return parsed;
+      }
+    }
+  } catch (err) {
+    console.warn("Could not parse stored Firebase config:", err);
+  }
+  return DEFAULT_FIREBASE_CONFIG;
+}
+function isFirebaseConfigured(cfg = getActiveFirebaseConfig()) {
+  return Boolean(
+    cfg && cfg.apiKey && cfg.projectId && !String(cfg.apiKey).startsWith("REPLACE_WITH") && !String(cfg.projectId).startsWith("REPLACE_WITH")
+  );
+}
+var appInstance = null;
+var authInstance = null;
+var dbInstance = null;
+var storageInstance = null;
+var functionsInstance = null;
+async function initFirebaseServices() {
+  const cfg = getActiveFirebaseConfig();
+  if (!isFirebaseConfigured(cfg)) {
+    return { ready: false, config: cfg };
+  }
+  if (getApps().length > 0) {
+    for (const existing of getApps()) {
+      await deleteApp(existing);
+    }
+  }
+  appInstance = initializeApp(cfg);
+  authInstance = getAuth(appInstance);
+  dbInstance = getFirestore(appInstance);
+  storageInstance = getStorage(appInstance);
+  functionsInstance = getFunctions(appInstance);
+  return {
+    ready: true,
+    config: cfg,
+    app: appInstance,
+    auth: authInstance,
+    db: dbInstance,
+    storage: storageInstance,
+    functions: functionsInstance
+  };
+}
+function getFirebaseHandles() {
+  return {
+    app: appInstance,
+    auth: authInstance,
+    db: dbInstance,
+    storage: storageInstance,
+    functions: functionsInstance
+  };
+}
+
+// src/js/qr-scanner.js
+var html5QrInstance = null;
+var isScanning = false;
+var scanCooldown = false;
+function playScanTone(type = "success") {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    if (type === "success") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+      osc.frequency.setValueAtTime(880, ctx.currentTime + 0.11);
+      gain.gain.setValueAtTime(0.14, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(1e-3, ctx.currentTime + 0.34);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.35);
+    } else if (type === "duplicate") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(440, ctx.currentTime);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(1e-3, ctx.currentTime + 0.28);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.3);
+    } else {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(220, ctx.currentTime);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(1e-3, ctx.currentTime + 0.35);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.36);
+    }
+  } catch (_) {
+  }
+}
+function parseClassroomQrPayload(rawText) {
+  const trimmed = String(rawText || "").trim();
+  if (!trimmed) return { isClassroomQr: false, roomId: "" };
+  if (trimmed.startsWith("ATTENDLY_ROOM|")) {
+    const parts = trimmed.split("|");
+    return {
+      isClassroomQr: true,
+      roomId: (parts[1] || "CLASSROOM-1").trim()
+    };
+  }
+  if (/^CLASSROOM/i.test(trimmed)) {
+    return {
+      isClassroomQr: true,
+      roomId: trimmed.toUpperCase()
+    };
+  }
+  try {
+    const parsedUrl = new URL(trimmed);
+    const roomParam = parsedUrl.searchParams.get("room") || parsedUrl.searchParams.get("checkin");
+    if (roomParam || parsedUrl.pathname.toLowerCase().includes("student.html")) {
+      return {
+        isClassroomQr: true,
+        roomId: (roomParam || "CLASSROOM-1").trim()
+      };
+    }
+  } catch (_) {
+  }
+  return { isClassroomQr: false, roomId: "" };
+}
+async function populateCameraDevices() {
+  const select = document.getElementById("camera-select");
+  if (!select || typeof window.Html5Qrcode === "undefined") return;
+  try {
+    const devices = await window.Html5Qrcode.getCameras();
+    if (devices && devices.length > 0) {
+      select.innerHTML = `<option value="">Auto Rear Camera (Mobile Preferred)</option>` + devices.map(
+        (d, i) => `<option value="${d.id}">${d.label || `Camera ${i + 1}`}</option>`
+      ).join("");
+    }
+  } catch (err) {
+    console.warn("Camera enumeration deferred until permission prompt:", err);
+  }
+}
+async function startQrCameraScanner({ onDecodedText }) {
+  if (isScanning) return;
+  if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+    throw new Error("Camera access requires HTTPS or localhost.");
+  }
+  if (typeof window.Html5Qrcode === "undefined") {
+    throw new Error("QR Scanner library failed to load. Check internet connection.");
+  }
+  const select = document.getElementById("camera-select");
+  const selectedDeviceId = select ? select.value : "";
+  html5QrInstance = new window.Html5Qrcode("qr-reader");
+  const cameraConfig = selectedDeviceId ? { deviceId: { exact: selectedDeviceId } } : { facingMode: "environment" };
+  await html5QrInstance.start(
+    cameraConfig,
+    {
+      fps: 12,
+      qrbox: { width: 230, height: 230 },
+      aspectRatio: 1.333334
+    },
+    async (decodedText) => {
+      if (scanCooldown) return;
+      scanCooldown = true;
+      const badge = document.getElementById("scan-lock-badge");
+      if (badge) badge.textContent = "Verifying...";
+      try {
+        await onDecodedText(decodedText);
+      } finally {
+        setTimeout(() => {
+          scanCooldown = false;
+          if (badge) badge.textContent = "Scanning Active";
+        }, 3e3);
+      }
+    },
+    () => {
+    }
+  );
+  isScanning = true;
+  await populateCameraDevices();
+}
+async function stopQrCameraScanner() {
+  if (!html5QrInstance || !isScanning) return;
+  try {
+    await html5QrInstance.stop();
+    await html5QrInstance.clear();
+  } catch (err) {
+    console.warn("Scanner stop warning:", err);
+  } finally {
+    isScanning = false;
+    scanCooldown = false;
+  }
+}
+function isCameraRunning() {
+  return isScanning;
+}
+
+// src/js/qr-generator.js
+import { doc, updateDoc, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+function generateQrToken() {
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+
+// src/js/student-portal.js
+var STUDENT_PROFILE_KEY = "attendly_registered_student_v1";
+var DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23334155%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2211%22%20fill%3D%22%2394a3b8%22/%3E%3Cpath%20d%3D%22M10%2060c2-14%2012-20%2022-20s20%206%2022%2020z%22%20fill%3D%22%2394a3b8%22/%3E%3C/svg%3E";
+var activeStudent = null;
+var allRegisteredStudents = [];
+var cameViaClassroomQrLink = false;
+function escapeHtml(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function getLocalTodayDate() {
+  const now = /* @__PURE__ */ new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+function getLocalCurrentTime() {
+  const now = /* @__PURE__ */ new Date();
+  const hh = String(now.getHours()).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
+  const ss = String(now.getSeconds()).padStart(2, "0");
+  return `${hh}:${mm}:${ss}`;
+}
+function showToast(message, type = "info") {
+  const container = document.getElementById("toast-container");
+  if (!container) return;
+  const el = document.createElement("div");
+  el.className = `toast toast-${type}`;
+  el.textContent = message;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = "0";
+    setTimeout(() => el.remove(), 250);
+  }, 4200);
+}
+function getSavedStudentProfile() {
+  try {
+    const raw = localStorage.getItem(STUDENT_PROFILE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.studentId && parsed.fullName) return parsed;
+  } catch (_) {
+  }
+  return null;
+}
+function saveStudentProfileLocally(studentObj) {
+  localStorage.setItem(
+    STUDENT_PROFILE_KEY,
+    JSON.stringify({
+      studentId: studentObj.studentId,
+      fullName: studentObj.fullName,
+      groupName: studentObj.groupName || "General Group",
+      phone: studentObj.phone || ""
+    })
+  );
+}
+function clearSavedStudentProfile() {
+  localStorage.removeItem(STUDENT_PROFILE_KEY);
+}
+function renderScanOutcome(html) {
+  const panel = document.getElementById("scan-result-panel");
+  if (!panel) return;
+  panel.className = "";
+  panel.innerHTML = html;
+}
+function showRegistrationView() {
+  document.getElementById("student-register-section")?.classList.remove("hidden");
+  document.getElementById("student-checkin-section")?.classList.add("hidden");
+  if (cameViaClassroomQrLink) {
+    document.getElementById("classroom-qr-detected-banner")?.classList.remove("hidden");
+    const submitBtn = document.getElementById("btn-register-student-submit");
+    if (submitBtn) submitBtn.textContent = "Register & Mark Me Present Now \u2192";
+  }
+}
+function showCheckInView(student) {
+  activeStudent = student;
+  document.getElementById("student-register-section")?.classList.add("hidden");
+  document.getElementById("classroom-qr-detected-banner")?.classList.add("hidden");
+  document.getElementById("student-checkin-section")?.classList.remove("hidden");
+  document.getElementById("active-student-name").textContent = student.fullName;
+  document.getElementById("active-student-group").textContent = student.groupName || "General Group";
+  document.getElementById("active-student-id").textContent = student.studentId;
+}
+async function loadGroupsAndStudents() {
+  const { db } = getFirebaseHandles();
+  if (!db) return;
+  try {
+    const grpSnap = await getDocs(query(collection2(db, "groups"), orderBy("groupName", "asc")));
+    const groupSelect = document.getElementById("sr-group");
+    if (groupSelect) {
+      if (grpSnap.empty) {
+        groupSelect.innerHTML = `<option value="General Group">General Group</option>`;
+      } else {
+        groupSelect.innerHTML = grpSnap.docs.map((d) => {
+          const name = d.data().groupName;
+          return `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`;
+        }).join("");
+      }
+    }
+  } catch (err) {
+    console.warn("Could not load groups:", err);
+  }
+  try {
+    const stuSnap = await getDocs(query(collection2(db, "students"), orderBy("fullName", "asc")));
+    allRegisteredStudents = stuSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const existingSelect = document.getElementById("existing-student-select");
+    if (existingSelect) {
+      if (!allRegisteredStudents.length) {
+        existingSelect.innerHTML = `<option value="">No registered students yet</option>`;
+      } else {
+        existingSelect.innerHTML = `<option value="">-- Choose your name --</option>` + allRegisteredStudents.map(
+          (s) => `<option value="${escapeHtml(s.studentId)}">${escapeHtml(s.fullName)} (${escapeHtml(s.groupName)})</option>`
+        ).join("");
+      }
+    }
+  } catch (err) {
+    console.warn("Could not load students:", err);
+  }
+}
+async function markRegisteredStudentPresent(student, roomId = "CLASSROOM-1") {
+  const { db } = getFirebaseHandles();
+  if (!db) {
+    showToast("Firebase is not initialized. Paste your keys in src/js/firebase.js.", "error");
+    return;
+  }
+  const today = getLocalTodayDate();
+  const recordId = `${student.studentId}_${today}`;
+  try {
+    const existingSnap = await getDoc(doc2(db, "attendance", recordId));
+    if (existingSnap.exists()) {
+      const existing = existingSnap.data();
+      playScanTone("duplicate");
+      renderScanOutcome(`
+        <div class="scan-outcome-card outcome-duplicate">
+          <img src="${DEFAULT_AVATAR}" alt="${escapeHtml(student.fullName)}" class="outcome-avatar" style="border-color:var(--accent-amber);" />
+          <span class="badge badge-warn" style="margin-bottom:0.5rem;">Already Checked In Today</span>
+          <h3 style="color:#fcd34d; font-size:1.25rem; margin-bottom:0.35rem;">Ushbu o\u2018quvchi bugun kelgan.</h3>
+          <p><strong>${escapeHtml(student.fullName)}</strong> (${escapeHtml(student.groupName)})</p>
+          <p class="muted">Arrival recorded at <strong class="font-mono">${escapeHtml(existing.arrivalTime)}</strong></p>
+        </div>
+      `);
+      showToast(`${student.fullName} \u2014 bugun allaqachon kelgan (${existing.arrivalTime}).`, "warn");
+      return;
+    }
+    const arrivalTime = getLocalCurrentTime();
+    const attendanceRecord = {
+      recordId,
+      studentId: student.studentId,
+      fullName: student.fullName,
+      groupName: student.groupName || "General Group",
+      photoURL: student.photoURL || "",
+      roomId,
+      date: today,
+      arrivalTime,
+      status: "Present",
+      excelSynced: false,
+      syncStatus: "pending",
+      syncError: null,
+      recordedBy: "student-portal",
+      createdAt: serverTimestamp2()
+    };
+    await setDoc(doc2(db, "attendance", recordId), attendanceRecord);
+    playScanTone("success");
+    renderScanOutcome(`
+      <div class="scan-outcome-card outcome-success">
+        <img src="${DEFAULT_AVATAR}" alt="${escapeHtml(student.fullName)}" class="outcome-avatar" />
+        <span class="badge badge-emerald" style="margin-bottom:0.5rem;">Present \u2022 Added to Came Students</span>
+        <h3 style="font-size:1.3rem;">${escapeHtml(student.fullName)}</h3>
+        <p class="muted">Kelganligi qayd etildi \u2014 live on Admin Dashboard</p>
+
+        <div class="outcome-meta-grid">
+          <div class="outcome-meta-item">
+            <span>Student ID</span>
+            <strong class="font-mono">${escapeHtml(student.studentId)}</strong>
+          </div>
+          <div class="outcome-meta-item">
+            <span>Group</span>
+            <strong>${escapeHtml(student.groupName || "General Group")}</strong>
+          </div>
+          <div class="outcome-meta-item">
+            <span>Date</span>
+            <strong class="font-mono">${escapeHtml(today)}</strong>
+          </div>
+          <div class="outcome-meta-item">
+            <span>Arrival Time</span>
+            <strong class="font-mono text-emerald">${escapeHtml(arrivalTime)}</strong>
+          </div>
+        </div>
+      </div>
+    `);
+    showToast(`${student.fullName} \u2014 kelganlar ro\u2018yxatiga qo\u2018shildi (${arrivalTime})`, "success");
+  } catch (err) {
+    playScanTone("error");
+    renderScanOutcome(`
+      <div class="scan-outcome-card outcome-error">
+        <h3 style="color:#fca5a5; margin-bottom:0.35rem;">Check-In Error</h3>
+        <p class="muted">${escapeHtml(err.message)}</p>
+      </div>
+    `);
+    showToast(err.message, "error");
+  }
+}
+async function handleClassroomQrScanned(rawDecodedText) {
+  const { isClassroomQr, roomId } = parseClassroomQrPayload(rawDecodedText);
+  if (!isClassroomQr) {
+    playScanTone("error");
+    renderScanOutcome(`
+      <div class="scan-outcome-card outcome-error">
+        <h3 style="color:#fca5a5; margin-bottom:0.35rem;">Invalid QR Code</h3>
+        <p class="muted">Please scan the official <strong>ATTENDLY Classroom QR Code</strong> posted in the classroom.</p>
+      </div>
+    `);
+    showToast("Invalid QR code. Scan the classroom wall QR.", "error");
+    return;
+  }
+  if (!activeStudent) {
+    showRegistrationView();
+    showToast("Register your name first, then scan the classroom QR.", "info");
+    return;
+  }
+  await markRegisteredStudentPresent(activeStudent, roomId);
+}
+function startClock() {
+  const tick = () => {
+    const el = document.getElementById("student-live-clock");
+    if (el) el.textContent = getLocalCurrentTime();
+  };
+  tick();
+  setInterval(tick, 1e3);
+}
+document.addEventListener("DOMContentLoaded", async () => {
+  startClock();
+  const urlParams = new URLSearchParams(window.location.search);
+  const roomFromUrl = urlParams.get("room") || urlParams.get("checkin");
+  cameViaClassroomQrLink = Boolean(roomFromUrl);
+  const fbChip = document.getElementById("student-fb-chip");
+  const fbText = document.getElementById("student-fb-text");
+  const fbAlert = document.getElementById("student-firebase-alert");
+  const fbResult = await initFirebaseServices();
+  if (!fbResult.ready || !isFirebaseConfigured()) {
+    fbAlert?.classList.remove("hidden");
+    if (fbChip && fbText) {
+      fbChip.className = "status-chip chip-warn";
+      fbText.textContent = "Firebase: Keys Required";
+    }
+  } else {
+    if (fbChip && fbText) {
+      fbChip.className = "status-chip chip-ok";
+      fbText.textContent = "Firebase: Ready";
+    }
+    await loadGroupsAndStudents();
+  }
+  const saved = getSavedStudentProfile();
+  if (saved) {
+    showCheckInView(saved);
+    if (cameViaClassroomQrLink && isFirebaseConfigured()) {
+      await markRegisteredStudentPresent(saved, roomFromUrl || "CLASSROOM-1");
+    }
+  } else {
+    showRegistrationView();
+  }
+  document.getElementById("student-self-register-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const { db } = getFirebaseHandles();
+    if (!db) {
+      showToast("Firebase is not initialized. Paste your keys in src/js/firebase.js.", "error");
+      return;
+    }
+    const fullName = document.getElementById("sr-fullname").value.trim();
+    const groupName = document.getElementById("sr-group").value || "General Group";
+    const phone = document.getElementById("sr-phone").value.trim();
+    if (fullName.length < 2) {
+      showToast("Please enter your full name.", "error");
+      return;
+    }
+    try {
+      let studentProfile = allRegisteredStudents.find(
+        (s) => s.fullName.trim().toLowerCase() === fullName.toLowerCase() && (s.groupName || "General Group").toLowerCase() === groupName.toLowerCase()
+      );
+      if (!studentProfile) {
+        const studentId = `STU-${Math.floor(1e3 + Math.random() * 9e3)}`;
+        studentProfile = {
+          studentId,
+          fullName,
+          groupName,
+          phone,
+          photoURL: "",
+          qrToken: generateQrToken(),
+          guardianConsent: true,
+          registeredVia: "student-portal",
+          createdAt: serverTimestamp2()
+        };
+        await setDoc(doc2(db, "students", studentId), studentProfile);
+      }
+      saveStudentProfileLocally(studentProfile);
+      showCheckInView(studentProfile);
+      showToast(`Welcome, ${studentProfile.fullName}! Profile saved.`, "success");
+      if (cameViaClassroomQrLink) {
+        await markRegisteredStudentPresent(studentProfile, roomFromUrl || "CLASSROOM-1");
+      }
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+  document.getElementById("btn-toggle-existing-picker")?.addEventListener("click", () => {
+    document.getElementById("existing-student-picker")?.classList.toggle("hidden");
+  });
+  document.getElementById("btn-use-existing-student")?.addEventListener("click", async () => {
+    const selectedId = document.getElementById("existing-student-select")?.value;
+    if (!selectedId) {
+      showToast("Please select your name from the list.", "warn");
+      return;
+    }
+    const found = allRegisteredStudents.find((s) => s.studentId === selectedId);
+    if (!found) return;
+    saveStudentProfileLocally(found);
+    showCheckInView(found);
+    if (cameViaClassroomQrLink) {
+      await markRegisteredStudentPresent(found, roomFromUrl || "CLASSROOM-1");
+    }
+  });
+  document.getElementById("btn-change-student")?.addEventListener("click", async () => {
+    if (isCameraRunning()) {
+      await stopQrCameraScanner();
+    }
+    clearSavedStudentProfile();
+    activeStudent = null;
+    showRegistrationView();
+  });
+  document.getElementById("btn-start-scanner")?.addEventListener("click", async () => {
+    try {
+      await startQrCameraScanner({
+        onDecodedText: async (decodedText) => {
+          await handleClassroomQrScanned(decodedText);
+        }
+      });
+      document.getElementById("btn-start-scanner")?.classList.add("hidden");
+      document.getElementById("btn-stop-scanner")?.classList.remove("hidden");
+      const badge = document.getElementById("scan-lock-badge");
+      if (badge) {
+        badge.textContent = "Scanning Active";
+        badge.className = "badge badge-emerald";
+      }
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+  document.getElementById("btn-stop-scanner")?.addEventListener("click", async () => {
+    if (isCameraRunning()) {
+      await stopQrCameraScanner();
+    }
+    document.getElementById("btn-start-scanner")?.classList.remove("hidden");
+    document.getElementById("btn-stop-scanner")?.classList.add("hidden");
+    const badge = document.getElementById("scan-lock-badge");
+    if (badge) {
+      badge.textContent = "Camera Stopped";
+      badge.className = "badge badge-neutral";
+    }
+  });
+  document.getElementById("btn-confirm-classroom-checkin")?.addEventListener("click", async () => {
+    if (!activeStudent) return;
+    await markRegisteredStudentPresent(activeStudent, roomFromUrl || "CLASSROOM-1");
+  });
+});
+
+</script>
+</head>
+<body>
+  <div class="ambient-glow ambient-glow-1" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow-2" aria-hidden="true"></div>
+
+  <main style="position:relative; z-index:1; max-width:980px; margin:0 auto; padding:1.5rem 1rem 3rem;">
+    <!-- Top Header -->
+    <header class="glass-panel" style="padding:1rem 1.35rem; margin-bottom:1.25rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+      <div style="display:flex; align-items:center; gap:0.8rem;">
+        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230ea5e9%22/%3E%3Cpath%20d%3D%22M18%2034l10%2010%2018-22%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E" alt="Attendly Logo" style="width:38px; height:38px;" />
+        <div>
+          <span class="eyebrow" style="display:block; font-size:0.68rem;">STUDENT PORTAL</span>
+          <h1 style="font-size:1.25rem; font-weight:800;">ATTENDLY — Classroom Check-In</h1>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+        <div id="student-fb-chip" class="status-chip chip-neutral">
+          <span class="status-dot"></span>
+          <span id="student-fb-text">Firebase: Connecting...</span>
+        </div>
+        <div class="live-clock font-mono" id="student-live-clock">--:--:--</div>
+        <a href="./index.html" class="btn btn-sm btn-ghost">← Switch Role</a>
+      </div>
+    </header>
+
+    <!-- Warning if Firebase keys have not been added yet -->
+    <div id="student-firebase-alert" class="inline-banner banner-warn hidden" style="margin-bottom:1.25rem;">
+      <strong>Firebase Keys Missing:</strong> Open <code>src/js/firebase.js</code> in VS Code and paste your 6 Firebase keys once.
+    </div>
+
+    <!-- Banner shown when student opened page by scanning the Classroom Wall QR -->
+    <div id="classroom-qr-detected-banner" class="inline-banner hidden" style="margin-bottom:1.25rem; background:rgba(6,182,212,0.14); border:1px solid rgba(6,182,212,0.4); color:#cffafe;">
+      <strong>Classroom QR Scanned!</strong> Complete your name below (first time only) to appear immediately in the Admin Dashboard's <strong>Came Students</strong> list.
+    </div>
+
+    <!-- STEP 1: STUDENT REGISTRATION CARD (Shown until student registers on their phone) -->
+    <section id="student-register-section" class="glass-panel card-pad" style="max-width:560px; margin:0 auto;">
+      <div class="card-header">
+        <div>
+          <span class="badge badge-cyan" style="margin-bottom:0.4rem;">Step 1 • One-Time Registration</span>
+          <h3>Register Your Name for Attendance</h3>
+          <p class="muted">Enter your details once. Whenever you scan the classroom QR code, your name will appear on the Admin Dashboard.</p>
+        </div>
+      </div>
+
+      <form id="student-self-register-form" class="form-stack">
+        <div class="form-group">
+          <label for="sr-fullname">Your Full Name *</label>
+          <input type="text" id="sr-fullname" required placeholder="e.g. Aliyev Jasur" autocomplete="name" />
+        </div>
+
+        <div class="form-group">
+          <label for="sr-group">Your Group / Class *</label>
+          <select id="sr-group" required>
+            <option value="General Group">General Group</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="sr-phone">Phone Number (Optional)</label>
+          <input type="tel" id="sr-phone" placeholder="+998 90 123 45 67" autocomplete="tel" />
+        </div>
+
+        <button type="submit" id="btn-register-student-submit" class="btn btn-primary btn-block">
+          Register &amp; Continue to Classroom QR Scan →
+        </button>
+      </form>
+
+      <div style="margin-top:1.15rem; padding-top:1rem; border-top:1px solid var(--border-subtle); display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
+        <span class="muted" style="font-size:0.84rem;">Already registered before?</span>
+        <button type="button" id="btn-toggle-existing-picker" class="btn btn-sm btn-secondary">Find My Registered Name</button>
+      </div>
+
+      <div id="existing-student-picker" class="hidden" style="margin-top:0.85rem;">
+        <label for="existing-student-select" style="display:block; font-size:0.84rem; margin-bottom:0.4rem; color:var(--text-secondary);">Select your registered name:</label>
+        <div class="form-row-inline">
+          <select id="existing-student-select" class="input-control">
+            <option value="">Loading registered students...</option>
+          </select>
+          <button type="button" id="btn-use-existing-student" class="btn btn-cyan">Use Profile</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: REGISTERED STUDENT PASS + 1 CLASSROOM QR SCANNER -->
+    <section id="student-checkin-section" class="hidden">
+      <!-- Active Student Pass Banner -->
+      <div class="glass-panel card-pad" style="margin-bottom:1.25rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+        <div style="display:flex; align-items:center; gap:0.9rem;">
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23334155%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2211%22%20fill%3D%22%2394a3b8%22/%3E%3Cpath%20d%3D%22M10%2060c2-14%2012-20%2022-20s20%206%2022%2020z%22%20fill%3D%22%2394a3b8%22/%3E%3C/svg%3E" alt="Student" class="avatar-sm" style="width:48px; height:48px;" />
+          <div>
+            <span class="badge badge-emerald" style="margin-bottom:0.25rem;">Registered Student</span>
+            <h3 id="active-student-name" style="font-size:1.15rem;">—</h3>
+            <p class="muted" style="font-size:0.85rem;">
+              Group: <strong id="active-student-group">—</strong> • ID: <span id="active-student-id" class="font-mono">—</span>
+            </p>
+          </div>
+        </div>
+
+        <button type="button" id="btn-change-student" class="btn btn-sm btn-ghost">
+          Switch / Register Another Student
+        </button>
+      </div>
+
+      <div class="scanner-layout">
+        <!-- Left: Camera Scanner for the 1 Classroom QR Code -->
+        <article class="glass-panel card-pad">
+          <div class="card-header">
+            <div>
+              <h3>Scan Classroom QR Code</h3>
+              <p class="muted">Point your camera at the <strong>1 QR code on the classroom wall</strong> to mark yourself present.</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="btn-start-scanner" class="btn btn-primary">Open Camera to Scan</button>
+              <button type="button" id="btn-stop-scanner" class="btn btn-ghost hidden">Stop Camera</button>
+            </div>
+          </div>
+
+          <div class="form-row-inline" style="margin-bottom:0.85rem;">
+            <select id="camera-select" class="input-control" aria-label="Select camera">
+              <option value="">Auto Rear Camera (Mobile Preferred)</option>
+            </select>
+          </div>
+
+          <div class="scanner-viewport-wrap">
+            <div id="qr-reader" class="qr-reader-box"></div>
+            <div class="scanner-overlay-frame" aria-hidden="true">
+              <span class="corner tl"></span>
+              <span class="corner tr"></span>
+              <span class="corner bl"></span>
+              <span class="corner br"></span>
+              <div class="scan-laser"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:0.9rem; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
+            <span class="muted" style="font-size:0.82rem;">Scanned the classroom QR with your phone's default camera?</span>
+            <button type="button" id="btn-confirm-classroom-checkin" class="btn btn-sm btn-cyan">
+              Confirm Classroom Check-In Now
+            </button>
+          </div>
+        </article>
+
+        <!-- Right: Live Attendance Result -->
+        <article class="glass-panel card-pad">
+          <div class="card-header">
+            <div>
+              <h3>Attendance Status</h3>
+              <p class="muted">Updates the Admin Dashboard in real time</p>
+            </div>
+            <span id="scan-lock-badge" class="badge badge-neutral">Ready to Scan</span>
+          </div>
+
+          <div id="scan-result-panel" class="scan-result-idle">
+            <div class="idle-ring">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                <rect x="7" y="7" width="10" height="10" rx="1"/>
+              </svg>
+            </div>
+            <h4>Scan the Classroom QR</h4>
+            <p class="muted">Tap <strong>Open Camera to Scan</strong> and point at the classroom QR code to appear in the Admin Dashboard's <strong>Came Students</strong> list.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,4761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#060913" />
+  <title>ATTENDLY — Smart Student Attendance Management System</title>
+
+  <!-- Typography: Manrope, DM Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <style>
+:root {
+  --bg-canvas: #060913;
+  --bg-elevated: #0b1120;
+  --bg-glass: rgba(14, 22, 40, 0.74);
+  --bg-glass-hover: rgba(20, 31, 56, 0.86);
+  --bg-input: rgba(9, 14, 28, 0.85);
+
+  --accent-blue: #3b82f6;
+  --accent-blue-hover: #2563eb;
+  --accent-cyan: #06b6d4;
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-rose: #ef4444;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.26);
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-glass: 0 20px 50px -15px rgba(0, 0, 0, 0.65);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --sidebar-width: 264px;
+  --sidebar-collapsed: 78px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .kpi-value, .brand-name {
+  font-family: "Manrope", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.font-mono {
+  font-family: "JetBrains Mono", monospace;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Ambient Atmospheric Glows */
+.ambient-glow {
+  position: fixed;
+  border-radius: 999px;
+  filter: blur(130px);
+  pointer-events: none;
+  z-index: 0;
+}
+.ambient-glow-1 {
+  width: 520px;
+  height: 520px;
+  top: -160px;
+  left: -120px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.18), transparent 70%);
+}
+.ambient-glow-2 {
+  width: 480px;
+  height: 480px;
+  bottom: -140px;
+  right: -100px;
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.14), transparent 70%);
+}
+
+/* Glassmorphism Panel */
+.glass-panel {
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-glass);
+}
+
+.card-pad {
+  padding: 1.4rem;
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+.card-header h3, .card-header h4 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.muted {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.15rem;
+  border-radius: var(--radius-sm);
+  font-family: "Manrope", sans-serif;
+  font-weight: 600;
+  font-size: 0.875rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.18s var(--ease-spring), background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-block {
+  width: 100%;
+}
+.btn-sm {
+  padding: 0.42rem 0.8rem;
+  font-size: 0.8rem;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-blue), #2563eb);
+  color: #fff;
+  box-shadow: 0 8px 24px -6px rgba(59, 130, 246, 0.55);
+}
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #4f8ff7, #1d4ed8);
+}
+.btn-cyan {
+  background: linear-gradient(135deg, var(--accent-cyan), #0284c7);
+  color: #fff;
+  box-shadow: 0 8px 24px -6px rgba(6, 182, 212, 0.45);
+}
+.btn-emerald {
+  background: linear-gradient(135deg, var(--accent-emerald), #059669);
+  color: #fff;
+  box-shadow: 0 8px 24px -6px rgba(16, 185, 129, 0.45);
+}
+.btn-secondary {
+  background: rgba(59, 130, 246, 0.14);
+  color: #93c5fd;
+  border-color: rgba(59, 130, 246, 0.3);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(59, 130, 246, 0.24);
+}
+.btn-danger {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+.btn-danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.25);
+}
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  border-color: var(--border-subtle);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--text-primary);
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+
+.btn-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+/* Form Controls */
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+.form-group label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+input[type="search"],
+input[type="date"],
+input[type="month"],
+input[type="time"],
+input[type="file"],
+select,
+.input-control {
+  width: 100%;
+  padding: 0.62rem 0.88rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+input:focus,
+select:focus,
+.input-control:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+
+.row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.checkbox-row input {
+  margin-top: 0.2rem;
+  accent-color: var(--accent-blue);
+}
+
+.divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 1.25rem 0;
+}
+
+/* Badges & Status Chips */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.badge-blue {
+  background: rgba(59, 130, 246, 0.16);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.28);
+}
+.badge-cyan {
+  background: rgba(6, 182, 212, 0.16);
+  color: #67e8f9;
+  border: 1px solid rgba(6, 182, 212, 0.28);
+}
+.badge-emerald {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
+.badge-warn {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
+.badge-rose {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.28);
+}
+.badge-neutral {
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.78rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--border-subtle);
+}
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+.chip-ok .status-dot {
+  background: var(--accent-emerald);
+  box-shadow: 0 0 10px var(--accent-emerald);
+}
+.chip-warn .status-dot {
+  background: var(--accent-amber);
+}
+.chip-err .status-dot {
+  background: var(--accent-rose);
+}
+
+/* =========================================================
+   AUTH SCREEN
+   ========================================================= */
+.auth-screen {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.auth-card {
+  width: 100%;
+  max-width: 450px;
+  padding: 2.1rem;
+}
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 0.85rem;
+}
+.brand-logo-lg {
+  width: 48px;
+  height: 48px;
+}
+.eyebrow {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--accent-cyan);
+}
+.auth-title {
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.auth-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-bottom: 1.35rem;
+}
+.segmented-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: rgba(6, 9, 19, 0.7);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 1.25rem;
+}
+.seg-tab {
+  padding: 0.5rem;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: "Manrope", sans-serif;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.seg-tab.active {
+  background: var(--accent-blue);
+  color: #fff;
+}
+.inline-banner {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  margin-bottom: 1rem;
+}
+.banner-warn {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fde68a;
+}
+.banner-danger {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fecaca;
+}
+
+/* =========================================================
+   APP SHELL & SIDEBAR
+   ========================================================= */
+.app-shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  background: rgba(9, 14, 27, 0.92);
+  backdrop-filter: blur(24px);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  padding: 1.15rem 0.85rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  transition: width 0.25s var(--ease-spring);
+  z-index: 30;
+}
+.sidebar.collapsed {
+  width: var(--sidebar-collapsed);
+}
+.sidebar.collapsed .brand-text,
+.sidebar.collapsed .nav-item span,
+.sidebar.collapsed .nav-pill,
+.sidebar.collapsed .admin-meta,
+.sidebar.collapsed #btn-logout {
+  display: none;
+}
+.sidebar.collapsed .sidebar-header {
+  justify-content: center;
+}
+.sidebar.collapsed .nav-item {
+  justify-content: center;
+  padding: 0.72rem;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.35rem 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.brand-cluster {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+}
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+.brand-name {
+  display: block;
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1.1;
+}
+.brand-tag {
+  font-size: 0.72rem;
+  color: var(--accent-cyan);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  margin-top: 1.15rem;
+  flex: 1;
+  overflow-y: auto;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.78rem;
+  width: 100%;
+  padding: 0.68rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: "Manrope", sans-serif;
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.nav-item svg {
+  flex-shrink: 0;
+}
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+}
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.2), rgba(6, 182, 212, 0.08));
+  color: #fff;
+  border-color: rgba(59, 130, 246, 0.35);
+}
+.nav-pill {
+  margin-left: auto;
+  background: var(--accent-emerald);
+  color: #042f2e;
+  font-weight: 800;
+  font-size: 0.72rem;
+  padding: 0.1rem 0.48rem;
+  border-radius: 999px;
+}
+
+.sidebar-footer {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.admin-card {
+  display: flex;
+  align-items: center;
+  gap: 0.68rem;
+}
+.admin-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 0.82rem;
+  color: #fff;
+  flex-shrink: 0;
+}
+.admin-meta {
+  overflow: hidden;
+}
+.admin-meta strong {
+  display: block;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.admin-meta span {
+  font-size: 0.72rem;
+  color: var(--accent-emerald);
+}
+
+/* Main Workspace & Topbar */
+.main-workspace {
+  flex: 1;
+  min-width: 0;
+  padding: 1.25rem 1.75rem 2.5rem;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.page-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.live-clock {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+  color: var(--accent-cyan);
+}
+
+.view-section {
+  display: none;
+  animation: fadeSlideIn 0.25s var(--ease-spring);
+}
+.view-section.active {
+  display: block;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+}
+.kpi-card {
+  padding: 1.15rem 1.25rem;
+  transition: transform 0.22s var(--ease-spring), border-color 0.22s ease;
+}
+.kpi-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(59, 130, 246, 0.35);
+}
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+.kpi-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.kpi-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.icon-blue { background: rgba(59, 130, 246, 0.16); color: var(--accent-blue); }
+.icon-emerald { background: rgba(16, 185, 129, 0.16); color: var(--accent-emerald); }
+.icon-rose { background: rgba(239, 68, 68, 0.16); color: var(--accent-rose); }
+.icon-cyan { background: rgba(6, 182, 212, 0.16); color: var(--accent-cyan); }
+
+.kpi-value {
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 0.35rem;
+}
+.text-emerald { color: var(--accent-emerald); }
+.text-rose { color: var(--accent-rose); }
+.text-cyan { color: var(--accent-cyan); }
+.kpi-foot {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* Charts & Splits */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 1.15rem;
+  margin-bottom: 1.35rem;
+}
+.span-2 {
+  grid-column: span 2;
+}
+.chart-box {
+  position: relative;
+  height: 240px;
+  width: 100%;
+}
+.chart-box-wide {
+  height: 220px;
+}
+
+.split-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.15rem;
+}
+.split-1-2 {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+.stack-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+/* Feed List */
+.feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.feed-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.72rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: rgba(9, 14, 28, 0.6);
+  border: 1px solid var(--border-subtle);
+}
+.feed-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.feed-left strong {
+  display: block;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.feed-left span {
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+}
+
+/* Toolbars & Data Tables */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.15rem;
+  margin-bottom: 1.15rem;
+  flex-wrap: wrap;
+}
+.toolbar-filters {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  flex: 1;
+}
+.toolbar-filters .input-control {
+  max-width: 230px;
+}
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.count-pill {
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(59, 130, 246, 0.28);
+  font-size: 0.85rem;
+}
+.count-pill strong {
+  color: var(--accent-cyan);
+  font-family: "Manrope", sans-serif;
+  font-size: 1rem;
+  margin-left: 0.25rem;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.data-table th {
+  padding: 0.9rem 1.1rem;
+  font-family: "Manrope", sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  font-size: 0.88rem;
+  vertical-align: middle;
+}
+.data-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+.data-table tbody tr:hover {
+  background: rgba(59, 130, 246, 0.06);
+}
+.text-right {
+  text-align: right;
+}
+.empty-cell, .empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.student-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.avatar-sm {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border-strong);
+  background: #1e293b;
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   QR SCANNER VIEW
+   ========================================================= */
+.scanner-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+.scanner-viewport-wrap {
+  position: relative;
+  width: 100%;
+  min-height: 330px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #03050b;
+  border: 1px solid var(--border-strong);
+}
+.qr-reader-box {
+  width: 100%;
+  min-height: 330px;
+}
+.scanner-overlay-frame {
+  position: absolute;
+  inset: 14%;
+  pointer-events: none;
+}
+.scanner-overlay-frame .corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-color: var(--accent-cyan);
+  border-style: solid;
+}
+.corner.tl { top: 0; left: 0; border-width: 3px 0 0 3px; border-top-left-radius: 8px; }
+.corner.tr { top: 0; right: 0; border-width: 3px 3px 0 0; border-top-right-radius: 8px; }
+.corner.bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-bottom-left-radius: 8px; }
+.corner.br { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-bottom-right-radius: 8px; }
+.scan-laser {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+  box-shadow: 0 0 12px var(--accent-cyan);
+  animation: laserSweep 2.4s ease-in-out infinite;
+}
+@keyframes laserSweep {
+  0%, 100% { top: 8%; }
+  50% { top: 90%; }
+}
+
+.manual-scan-bar {
+  display: flex;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.scan-result-idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3rem 1.5rem;
+  border-radius: var(--radius-md);
+  background: rgba(9, 14, 28, 0.55);
+  border: 1px dashed var(--border-strong);
+}
+.idle-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(59, 130, 246, 0.14);
+  color: var(--accent-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.scan-outcome-card {
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  text-align: center;
+  animation: fadeSlideIn 0.25s var(--ease-spring);
+}
+.outcome-success {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.38);
+}
+.outcome-duplicate {
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+}
+.outcome-error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.38);
+}
+.outcome-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto 0.85rem;
+  border: 3px solid var(--accent-emerald);
+}
+.outcome-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin-top: 1.1rem;
+  text-align: left;
+}
+.outcome-meta-item {
+  padding: 0.6rem 0.8rem;
+  border-radius: 9px;
+  background: rgba(6, 9, 19, 0.65);
+  border: 1px solid var(--border-subtle);
+}
+.outcome-meta-item span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.outcome-meta-item strong {
+  font-size: 0.88rem;
+}
+
+/* Groups Grid */
+.groups-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0.95rem;
+}
+.group-card {
+  padding: 1.1rem;
+  border-radius: var(--radius-md);
+  background: rgba(9, 14, 28, 0.68);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.group-card:hover {
+  border-color: rgba(6, 182, 212, 0.4);
+  transform: translateY(-2px);
+}
+
+/* Reports Filter Grid */
+.report-filters-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 6, 15, 0.78);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 60;
+}
+.modal-box {
+  width: 100%;
+  max-width: 520px;
+  padding: 1.5rem;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.15rem;
+}
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+}
+
+/* Printable QR Card */
+.qr-id-card {
+  background: linear-gradient(160deg, #0f172a, #060913);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: 18px;
+  padding: 1.5rem;
+  text-align: center;
+}
+.qr-id-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.1rem;
+}
+.qr-id-brand {
+  font-family: "Manrope", sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--accent-cyan);
+  font-size: 0.85rem;
+}
+.qr-canvas-box {
+  width: 210px;
+  height: 210px;
+  margin: 0 auto 1rem;
+  padding: 12px;
+  background: #ffffff;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.qr-canvas-box img,
+.qr-canvas-box canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+.qr-card-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.qr-card-id {
+  color: var(--accent-cyan);
+  font-size: 0.9rem;
+  margin-top: 0.2rem;
+}
+.qr-card-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.65rem;
+}
+
+.checklist-box {
+  max-height: 250px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.checklist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(9, 14, 28, 0.65);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Toasts */
+.toast-container {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  z-index: 90;
+  max-width: 370px;
+}
+.toast {
+  padding: 0.85rem 1.05rem;
+  border-radius: var(--radius-sm);
+  background: rgba(12, 19, 36, 0.96);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.55);
+  font-size: 0.86rem;
+  animation: fadeSlideIn 0.22s var(--ease-spring);
+}
+.toast-success { border-left: 4px solid var(--accent-emerald); }
+.toast-error { border-left: 4px solid var(--accent-rose); }
+.toast-warn { border-left: 4px solid var(--accent-amber); }
+.toast-info { border-left: 4px solid var(--accent-blue); }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-qr-card,
+  #printable-qr-card * {
+    visibility: visible;
+  }
+  #printable-qr-card {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 320px;
+    border: 2px solid #0f172a;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+.mobile-only {
+  display: none;
+}
+
+@media (max-width: 1280px) {
+  .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .report-filters-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .charts-grid,
+  .split-2,
+  .split-1-2,
+  .scanner-layout {
+    grid-template-columns: 1fr;
+  }
+  .span-2 {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .mobile-only {
+    display: inline-flex;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: -100%;
+    top: 0;
+    bottom: 0;
+    width: 265px;
+    transition: left 0.25s var(--ease-spring);
+  }
+  .sidebar.mobile-open {
+    left: 0;
+  }
+
+  .main-workspace {
+    padding: 1rem 1rem 5.25rem;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .report-filters-grid,
+  .row-2,
+  .outcome-meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar-filters .input-control {
+    max-width: 100%;
+  }
+
+  .manual-scan-bar {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .page-title {
+    font-size: 1.25rem;
+  }
+}
+
+</style>
+
+  <!-- Production Libraries (QR Generation, Camera QR Scanner, Charts, SheetJS XLSX, MSAL.js) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+  <script src="https://alcdn.msauth.net/browser/2.38.3/js/msal-browser.min.js" defer></script>
+
+  <!-- Main Application Entry -->
+  <script type="module">
+// src/js/app.js
+import {
+  collection as collection6,
+  doc as doc7,
+  setDoc as setDoc4,
+  onSnapshot,
+  query as query3,
+  orderBy,
+  limit as limit2,
+  serverTimestamp as serverTimestamp7
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// src/js/firebase.js
+import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getStorage } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+import { getFunctions } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+var STORAGE_KEY = "attendly_firebase_config_v1";
+var DEFAULT_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDP4eSnxkSPBLPFOUUvAeHCvqdc8ItqkSM",
+  authDomain: "davomat-3f0bf.firebaseapp.com",
+  databaseURL: "https://davomat-3f0bf-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "davomat-3f0bf",
+  storageBucket: "davomat-3f0bf.firebasestorage.app",
+  messagingSenderId: "454188882072",
+  appId: "1:454188882072:web:398c74e90b36bbc643d8ed"
+};
+function getActiveFirebaseConfig() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.apiKey && parsed.projectId) {
+        return parsed;
+      }
+    }
+  } catch (err) {
+    console.warn("Could not parse stored Firebase config:", err);
+  }
+  return DEFAULT_FIREBASE_CONFIG;
+}
+function isFirebaseConfigured(cfg = getActiveFirebaseConfig()) {
+  return Boolean(
+    cfg && cfg.apiKey && cfg.projectId && !String(cfg.apiKey).startsWith("REPLACE_WITH") && !String(cfg.projectId).startsWith("REPLACE_WITH")
+  );
+}
+function saveFirebaseConfig(configObj) {
+  const clean = {
+    apiKey: String(configObj.apiKey || "").trim(),
+    authDomain: String(configObj.authDomain || "").trim(),
+    projectId: String(configObj.projectId || "").trim(),
+    storageBucket: String(configObj.storageBucket || "").trim(),
+    messagingSenderId: String(configObj.messagingSenderId || "").trim(),
+    appId: String(configObj.appId || "").trim()
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+  return clean;
+}
+var appInstance = null;
+var authInstance = null;
+var dbInstance = null;
+var storageInstance = null;
+var functionsInstance = null;
+async function initFirebaseServices() {
+  const cfg = getActiveFirebaseConfig();
+  if (!isFirebaseConfigured(cfg)) {
+    return { ready: false, config: cfg };
+  }
+  if (getApps().length > 0) {
+    for (const existing of getApps()) {
+      await deleteApp(existing);
+    }
+  }
+  appInstance = initializeApp(cfg);
+  authInstance = getAuth(appInstance);
+  dbInstance = getFirestore(appInstance);
+  storageInstance = getStorage(appInstance);
+  functionsInstance = getFunctions(appInstance);
+  return {
+    ready: true,
+    config: cfg,
+    app: appInstance,
+    auth: authInstance,
+    db: dbInstance,
+    storage: storageInstance,
+    functions: functionsInstance
+  };
+}
+function getFirebaseHandles() {
+  return {
+    app: appInstance,
+    auth: authInstance,
+    db: dbInstance,
+    storage: storageInstance,
+    functions: functionsInstance
+  };
+}
+
+// src/js/auth.js
+import {
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  doc,
+  getDoc,
+  setDoc,
+  collection,
+  getDocs,
+  limit,
+  query,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+async function checkAdminAuthorization(user) {
+  const { db } = getFirebaseHandles();
+  if (!user || !db) return { isAdmin: false };
+  const ALLOWED_ADMIN_EMAILS = ["azizbekismailov2930@gmail.com"];
+  if (!ALLOWED_ADMIN_EMAILS.includes(String(user.email || "").toLowerCase())) {
+    return { isAdmin: false };
+  }
+  try {
+    const tokenResult = await user.getIdTokenResult(true);
+    if (tokenResult?.claims?.admin === true) {
+      return { isAdmin: true };
+    }
+  } catch (err) {
+    console.warn("Token claim inspection warning:", err);
+  }
+  try {
+    const adminDoc = await getDoc(doc(db, "admins", user.uid));
+    if (adminDoc.exists()) {
+      return { isAdmin: true };
+    }
+    const existingAdmins = await getDocs(query(collection(db, "admins"), limit(1)));
+    if (existingAdmins.empty) {
+      await bootstrapFirstAdmin(user);
+      return { isAdmin: true };
+    }
+    return { isAdmin: false };
+  } catch (err) {
+    console.warn("Admin authorization check:", err);
+    return { isAdmin: false };
+  }
+}
+async function bootstrapFirstAdmin(user) {
+  const { db } = getFirebaseHandles();
+  if (!user || !db) throw new Error("Not authenticated.");
+  await setDoc(doc(db, "admins", user.uid), {
+    uid: user.uid,
+    email: user.email,
+    displayName: user.displayName || user.email.split("@")[0],
+    role: "admin",
+    grantedAt: serverTimestamp()
+  });
+  await setDoc(doc(db, "auditLogs", `bootstrap_${Date.now()}`), {
+    action: "SINGLE_ADMIN_ACTIVATED",
+    details: `Activated single administrator ${user.email}`,
+    performedBy: user.email,
+    timestamp: serverTimestamp()
+  });
+}
+async function loginAdmin(email, password) {
+  const { auth } = getFirebaseHandles();
+  if (!auth) throw new Error("Firebase is not initialized.");
+  const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+  return cred.user;
+}
+async function logoutAdmin() {
+  const { auth } = getFirebaseHandles();
+  if (auth) {
+    await signOut(auth);
+  }
+}
+function subscribeAuthState(callback) {
+  const { auth } = getFirebaseHandles();
+  if (!auth) return () => {
+  };
+  return onAuthStateChanged(auth, callback);
+}
+
+// src/js/groups.js
+import {
+  collection as collection2,
+  addDoc,
+  doc as doc2,
+  updateDoc,
+  deleteDoc,
+  writeBatch,
+  serverTimestamp as serverTimestamp2
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+function escapeHtml(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+async function createGroup({ groupName, teacher, adminEmail }) {
+  const { db } = getFirebaseHandles();
+  const cleanName = String(groupName || "").trim();
+  if (!cleanName) throw new Error("Group name is required.");
+  const groupId = `GRP-${Date.now().toString(36).toUpperCase()}`;
+  const ref = await addDoc(collection2(db, "groups"), {
+    groupId,
+    groupName: cleanName,
+    teacher: String(teacher || "Unassigned").trim(),
+    createdAt: serverTimestamp2()
+  });
+  await addDoc(collection2(db, "auditLogs"), {
+    action: "GROUP_CREATED",
+    details: `Created learning group "${cleanName}"`,
+    performedBy: adminEmail || "admin",
+    timestamp: serverTimestamp2()
+  });
+  return ref.id;
+}
+async function renameGroupAndSyncStudents({
+  docId,
+  oldName,
+  newName,
+  teacher,
+  students,
+  adminEmail
+}) {
+  const { db } = getFirebaseHandles();
+  const cleanNewName = String(newName || "").trim();
+  if (!cleanNewName) throw new Error("New group name cannot be empty.");
+  const batch = writeBatch(db);
+  batch.update(doc2(db, "groups", docId), {
+    groupName: cleanNewName,
+    teacher: String(teacher || "Unassigned").trim()
+  });
+  if (oldName && oldName !== cleanNewName) {
+    const affected = students.filter((s) => s.groupName === oldName);
+    for (const stu of affected) {
+      batch.update(doc2(db, "students", stu.id), {
+        groupName: cleanNewName
+      });
+    }
+  }
+  await batch.commit();
+  await addDoc(collection2(db, "auditLogs"), {
+    action: "GROUP_UPDATED",
+    details: `Updated group "${oldName}" \u2192 "${cleanNewName}"`,
+    performedBy: adminEmail || "admin",
+    timestamp: serverTimestamp2()
+  });
+}
+async function deleteGroupRecord({ docId, groupName, adminEmail }) {
+  const { db } = getFirebaseHandles();
+  await deleteDoc(doc2(db, "groups", docId));
+  await addDoc(collection2(db, "auditLogs"), {
+    action: "GROUP_DELETED",
+    details: `Deleted group "${groupName}"`,
+    performedBy: adminEmail || "admin",
+    timestamp: serverTimestamp2()
+  });
+}
+async function assignStudentToGroup({ studentDocId, studentName, newGroupName, adminEmail }) {
+  const { db } = getFirebaseHandles();
+  await updateDoc(doc2(db, "students", studentDocId), {
+    groupName: newGroupName
+  });
+  await addDoc(collection2(db, "auditLogs"), {
+    action: "STUDENT_GROUP_ASSIGNED",
+    details: `Assigned ${studentName} to group "${newGroupName}"`,
+    performedBy: adminEmail || "admin",
+    timestamp: serverTimestamp2()
+  });
+}
+function renderGroupsSection(state, callbacks) {
+  const grid = document.getElementById("groups-grid");
+  if (!grid) return;
+  if (!state.groups.length) {
+    grid.innerHTML = `<div class="empty-state">No learning groups created yet. Create your first group on the left.</div>`;
+    return;
+  }
+  grid.innerHTML = state.groups.map((g) => {
+    const count = state.students.filter((s) => s.groupName === g.groupName).length;
+    return `
+      <div class="group-card">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.45rem;">
+            <span class="badge badge-cyan font-mono">${escapeHtml(g.groupId || "GROUP")}</span>
+            <span class="badge badge-blue">${count} ${count === 1 ? "student" : "students"}</span>
+          </div>
+          <h4 style="font-size:1.05rem; margin-bottom:0.2rem;">${escapeHtml(g.groupName)}</h4>
+          <p class="muted">Teacher: ${escapeHtml(g.teacher || "Unassigned")}</p>
+        </div>
+
+        <div class="btn-row" style="margin-top:0.5rem;">
+          <button type="button" class="btn btn-sm btn-secondary" data-action="manage-group" data-id="${g.id}">
+            Manage / Assign
+          </button>
+          <button type="button" class="btn btn-sm btn-ghost" data-action="filter-group-att" data-name="${escapeHtml(g.groupName)}">
+            Attendance
+          </button>
+          <button type="button" class="btn btn-sm btn-danger" data-action="delete-group" data-id="${g.id}" data-name="${escapeHtml(g.groupName)}">
+            Delete
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+  grid.querySelectorAll("[data-action='manage-group']").forEach((btn) => {
+    btn.addEventListener("click", () => callbacks.onManageGroup(btn.dataset.id));
+  });
+  grid.querySelectorAll("[data-action='filter-group-att']").forEach((btn) => {
+    btn.addEventListener("click", () => callbacks.onFilterAttendanceByGroup(btn.dataset.name));
+  });
+  grid.querySelectorAll("[data-action='delete-group']").forEach((btn) => {
+    btn.addEventListener("click", () => callbacks.onDeleteGroup(btn.dataset.id, btn.dataset.name));
+  });
+}
+
+// src/js/students.js
+import {
+  collection as collection4,
+  addDoc as addDoc3,
+  doc as doc4,
+  updateDoc as updateDoc3,
+  deleteDoc as deleteDoc2,
+  getDocs as getDocs2,
+  query as query2,
+  where,
+  serverTimestamp as serverTimestamp4
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {
+  ref as storageRef,
+  uploadBytes,
+  getDownloadURL,
+  deleteObject
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+
+// src/js/qr-generator.js
+import { doc as doc3, updateDoc as updateDoc2, addDoc as addDoc2, collection as collection3, serverTimestamp as serverTimestamp3 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+var CLASSROOM_QR_URL_KEY = "attendly_classroom_qr_url_v1";
+function generateQrToken() {
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+function getDefaultClassroomQrUrl() {
+  try {
+    const saved = localStorage.getItem(CLASSROOM_QR_URL_KEY);
+    if (saved && saved.trim()) return saved.trim();
+  } catch (_) {
+  }
+  if (typeof window !== "undefined" && window.location && /^https?:/.test(window.location.protocol)) {
+    const baseUrl = window.location.href.split("?")[0].split("#")[0];
+    const dirUrl = baseUrl.endsWith("/") ? baseUrl : baseUrl.substring(0, baseUrl.lastIndexOf("/") + 1);
+    return `${dirUrl}student.html?room=CLASSROOM-1`;
+  }
+  return "https://YOUR-PROJECT.web.app/student.html?room=CLASSROOM-1";
+}
+function saveClassroomQrUrl(url) {
+  const clean = String(url || "").trim();
+  if (!clean) throw new Error("Classroom QR URL cannot be empty.");
+  localStorage.setItem(CLASSROOM_QR_URL_KEY, clean);
+  return clean;
+}
+function renderClassroomQrCard(customUrl, containerId = "classroom-qr-container") {
+  const container = document.getElementById(containerId);
+  if (!container) return "";
+  const targetUrl = String(customUrl || getDefaultClassroomQrUrl()).trim();
+  container.innerHTML = "";
+  if (typeof window.QRCode === "function") {
+    new window.QRCode(container, {
+      text: targetUrl,
+      width: 200,
+      height: 200,
+      colorDark: "#060913",
+      colorLight: "#ffffff",
+      correctLevel: window.QRCode.CorrectLevel.H
+    });
+  } else {
+    container.textContent = targetUrl;
+  }
+  const inputEl = document.getElementById("classroom-qr-url-input");
+  if (inputEl && !inputEl.value) {
+    inputEl.value = targetUrl;
+  }
+  return targetUrl;
+}
+function downloadClassroomQrPng(containerId = "classroom-qr-container") {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const canvas = container.querySelector("canvas");
+  const img = container.querySelector("img");
+  let dataUrl = "";
+  if (canvas) {
+    dataUrl = canvas.toDataURL("image/png");
+  } else if (img && img.src) {
+    dataUrl = img.src;
+  }
+  if (!dataUrl) {
+    throw new Error("Classroom QR image is not ready yet.");
+  }
+  const link = document.createElement("a");
+  link.href = dataUrl;
+  link.download = "ATTENDLY_Classroom_Wall_QR.png";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+function buildQrPayload(student) {
+  const token = student.qrToken || "V1";
+  return `ATTENDLY|${student.studentId}|${token}`;
+}
+function renderStudentQrCard(student, containerId = "qr-canvas-container") {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = "";
+  const payload = buildQrPayload(student);
+  if (typeof window.QRCode === "function") {
+    new window.QRCode(container, {
+      text: payload,
+      width: 186,
+      height: 186,
+      colorDark: "#060913",
+      colorLight: "#ffffff",
+      correctLevel: window.QRCode.CorrectLevel.H
+    });
+  } else {
+    container.textContent = payload;
+  }
+  const nameEl = document.getElementById("qr-card-name");
+  const idEl = document.getElementById("qr-card-id");
+  const groupEl = document.getElementById("qr-card-group");
+  if (nameEl) nameEl.textContent = student.fullName;
+  if (idEl) idEl.textContent = student.studentId;
+  if (groupEl) groupEl.textContent = student.groupName;
+}
+function downloadQrPng(student, containerId = "qr-canvas-container") {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const canvas = container.querySelector("canvas");
+  const img = container.querySelector("img");
+  let dataUrl = "";
+  if (canvas) {
+    dataUrl = canvas.toDataURL("image/png");
+  } else if (img && img.src) {
+    dataUrl = img.src;
+  }
+  if (!dataUrl) {
+    throw new Error("QR image is not ready yet.");
+  }
+  const link = document.createElement("a");
+  link.href = dataUrl;
+  link.download = `${student.studentId}_${student.fullName.replace(/\s+/g, "_")}_QR.png`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+async function regenerateStudentQrToken(student, adminEmail) {
+  const { db } = getFirebaseHandles();
+  const newToken = generateQrToken();
+  await updateDoc2(doc3(db, "students", student.id), {
+    qrToken: newToken,
+    qrUpdatedAt: serverTimestamp3()
+  });
+  await addDoc2(collection3(db, "auditLogs"), {
+    action: "QR_TOKEN_REGENERATED",
+    details: `Regenerated QR code token for ${student.fullName} (${student.studentId})`,
+    performedBy: adminEmail || "admin",
+    timestamp: serverTimestamp3()
+  });
+  return { ...student, qrToken: newToken };
+}
+
+// src/js/students.js
+var DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23334155%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2211%22%20fill%3D%22%2394a3b8%22/%3E%3Cpath%20d%3D%22M10%2060c2-14%2012-20%2022-20s20%206%2022%2020z%22%20fill%3D%22%2394a3b8%22/%3E%3C/svg%3E";
+function escapeHtml2(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function formatCreatedDate(ts) {
+  if (!ts) return "Just now";
+  if (typeof ts.toDate === "function") {
+    return ts.toDate().toISOString().slice(0, 10);
+  }
+  return String(ts).slice(0, 10);
+}
+async function uploadStudentPhoto(studentId, file) {
+  if (!file) return { photoURL: "", photoPath: "" };
+  return new Promise((resolve) => {
+    const img = new Image();
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const size = 200;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        resolve({ photoURL: canvas.toDataURL("image/jpeg", 0.8), photoPath: "" });
+      };
+      img.onerror = () => resolve({ photoURL: "", photoPath: "" });
+      img.src = e.target.result;
+    };
+    reader.onerror = () => resolve({ photoURL: "", photoPath: "" });
+    reader.readAsDataURL(file);
+  });
+}
+async function registerNewStudent({
+  studentId,
+  fullName,
+  phone,
+  groupName,
+  photoFile,
+  guardianConsent,
+  existingStudents,
+  adminEmail
+}) {
+  const { db } = getFirebaseHandles();
+  const cleanId = String(studentId || "").trim().toUpperCase();
+  const cleanName = String(fullName || "").trim();
+  const cleanPhone = String(phone || "").trim();
+  const cleanGroup = String(groupName || "").trim();
+  if (!cleanId || !cleanName || !cleanPhone || !cleanGroup) {
+    throw new Error("All required student fields must be filled.");
+  }
+  if (!guardianConsent) {
+    throw new Error("Parent/guardian consent confirmation is required.");
+  }
+  if (existingStudents.some((s) => String(s.studentId).toUpperCase() === cleanId)) {
+    throw new Error(`Student ID "${cleanId}" is already registered.`);
+  }
+  const dupSnap = await getDocs2(
+    query2(collection4(db, "students"), where("studentId", "==", cleanId))
+  );
+  if (!dupSnap.empty) {
+    throw new Error(`Student ID "${cleanId}" already exists in Firestore.`);
+  }
+  const { photoURL, photoPath } = await uploadStudentPhoto(cleanId, photoFile);
+  const qrToken = generateQrToken();
+  const payload = {
+    studentId: cleanId,
+    fullName: cleanName,
+    phone: cleanPhone,
+    groupName: cleanGroup,
+    photoURL,
+    photoPath,
+    qrToken,
+    guardianConsent: true,
+    createdAt: serverTimestamp4()
+  };
+  const docRef = await addDoc3(collection4(db, "students"), payload);
+  await addDoc3(collection4(db, "auditLogs"), {
+    action: "STUDENT_REGISTERED",
+    details: `Registered student ${cleanName} (${cleanId}) in group "${cleanGroup}"`,
+    performedBy: adminEmail || "admin",
+    timestamp: serverTimestamp4()
+  });
+  return {
+    id: docRef.id,
+    ...payload,
+    createdAt: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)
+  };
+}
+async function updateExistingStudent({
+  docId,
+  studentId,
+  fullName,
+  phone,
+  groupName,
+  photoFile,
+  currentPhotoURL,
+  currentPhotoPath,
+  adminEmail
+}) {
+  const { db } = getFirebaseHandles();
+  const cleanName = String(fullName || "").trim();
+  const cleanPhone = String(phone || "").trim();
+  const cleanGroup = String(groupName || "").trim();
+  if (!cleanName || !cleanPhone || !cleanGroup) {
+    throw new Error("Full name, phone, and group are required.");
+  }
+  let photoURL = currentPhotoURL || "";
+  let photoPath = currentPhotoPath || "";
+  if (photoFile) {
+    const uploaded = await uploadStudentPhoto(studentId, photoFile);
+    photoURL = uploaded.photoURL;
+    photoPath = uploaded.photoPath;
+  }
+  await updateDoc3(doc4(db, "students", docId), {
+    fullName: cleanName,
+    phone: cleanPhone,
+    groupName: cleanGroup,
+    photoURL,
+    photoPath,
+    updatedAt: serverTimestamp4()
+  });
+  await addDoc3(collection4(db, "auditLogs"), {
+    action: "STUDENT_UPDATED",
+    details: `Updated student profile for ${cleanName} (${studentId})`,
+    performedBy: adminEmail || "admin",
+    timestamp: serverTimestamp4()
+  });
+}
+async function deleteStudentRecord({ student, adminEmail }) {
+  const { db, storage } = getFirebaseHandles();
+  await deleteDoc2(doc4(db, "students", student.id));
+  if (student.photoPath && storage) {
+    try {
+      await deleteObject(storageRef(storage, student.photoPath));
+    } catch (_) {
+    }
+  }
+  await addDoc3(collection4(db, "auditLogs"), {
+    action: "STUDENT_DELETED",
+    details: `Deleted student ${student.fullName} (${student.studentId})`,
+    performedBy: adminEmail || "admin",
+    timestamp: serverTimestamp4()
+  });
+}
+function renderStudentsTable(state, callbacks) {
+  const tbody = document.getElementById("students-tbody");
+  if (!tbody) return;
+  const search = (document.getElementById("student-search")?.value || "").trim().toLowerCase();
+  const groupFilter = document.getElementById("student-group-filter")?.value || "";
+  const filtered = state.students.filter((s) => {
+    const matchesGroup = !groupFilter || s.groupName === groupFilter;
+    const matchesSearch = !search || String(s.fullName).toLowerCase().includes(search) || String(s.studentId).toLowerCase().includes(search) || String(s.phone).toLowerCase().includes(search);
+    return matchesGroup && matchesSearch;
+  });
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="empty-cell">No students match the current filter.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(
+    (s) => `
+      <tr>
+        <td>
+          <div class="student-cell">
+            <img src="${escapeHtml2(s.photoURL || DEFAULT_AVATAR)}" alt="${escapeHtml2(s.fullName)}" class="avatar-sm" onerror="this.src='${DEFAULT_AVATAR}'" />
+            <div>
+              <strong>${escapeHtml2(s.fullName)}</strong>
+            </div>
+          </div>
+        </td>
+        <td><span class="badge badge-neutral font-mono">${escapeHtml2(s.studentId)}</span></td>
+        <td><span class="badge badge-cyan">${escapeHtml2(s.groupName)}</span></td>
+        <td class="font-mono" style="font-size:0.83rem;">${escapeHtml2(s.phone)}</td>
+        <td class="muted">${escapeHtml2(formatCreatedDate(s.createdAt))}</td>
+        <td>
+          <button type="button" class="btn btn-sm btn-secondary" data-stu-action="qr" data-id="${s.id}">
+            View QR
+          </button>
+        </td>
+        <td class="text-right">
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-sm btn-ghost" data-stu-action="profile" data-id="${s.id}">Profile</button>
+            <button type="button" class="btn btn-sm btn-ghost" data-stu-action="edit" data-id="${s.id}">Edit</button>
+            <button type="button" class="btn btn-sm btn-danger" data-stu-action="delete" data-id="${s.id}">Delete</button>
+          </div>
+        </td>
+      </tr>
+    `
+  ).join("");
+  tbody.querySelectorAll("[data-stu-action]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const action = btn.dataset.stuAction;
+      const student = state.students.find((item) => item.id === btn.dataset.id);
+      if (!student) return;
+      if (action === "qr") callbacks.onViewQr(student);
+      if (action === "profile") callbacks.onViewProfile(student);
+      if (action === "edit") callbacks.onEditStudent(student);
+      if (action === "delete") callbacks.onDeleteStudent(student);
+    });
+  });
+}
+function renderStudentProfileModal(student, attendanceRecords) {
+  const container = document.getElementById("student-profile-body");
+  if (!container) return;
+  const studentAtt = attendanceRecords.filter((a) => a.studentId === student.studentId).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const presentCount = studentAtt.filter((a) => a.status === "Present" || a.status === "Late").length;
+  const totalTracked = studentAtt.length;
+  const rate = totalTracked > 0 ? Math.round(presentCount / totalTracked * 100) : 100;
+  container.innerHTML = `
+    <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1.25rem;">
+      <img src="${escapeHtml2(student.photoURL || DEFAULT_AVATAR)}" alt="${escapeHtml2(student.fullName)}" style="width:68px; height:68px; border-radius:50%; object-fit:cover; border:2px solid var(--accent-cyan);" onerror="this.src='${DEFAULT_AVATAR}'" />
+      <div>
+        <h4 style="font-size:1.2rem;">${escapeHtml2(student.fullName)}</h4>
+        <div class="btn-row" style="margin-top:0.3rem;">
+          <span class="badge badge-neutral font-mono">${escapeHtml2(student.studentId)}</span>
+          <span class="badge badge-cyan">${escapeHtml2(student.groupName)}</span>
+          <span class="badge badge-emerald">${rate}% Attendance</span>
+        </div>
+        <p class="muted" style="margin-top:0.3rem;">Phone: ${escapeHtml2(student.phone)} \u2022 Joined: ${escapeHtml2(formatCreatedDate(student.createdAt))}</p>
+      </div>
+    </div>
+
+    <h4 style="font-size:0.95rem; margin-bottom:0.65rem;">Attendance History (${studentAtt.length} records)</h4>
+    <div class="table-container" style="max-height:260px; overflow-y:auto;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Arrival Time</th>
+            <th>Status</th>
+            <th>Excel Sync</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${studentAtt.length ? studentAtt.map(
+    (r) => `
+                  <tr>
+                    <td class="font-mono">${escapeHtml2(r.date)}</td>
+                    <td class="font-mono">${escapeHtml2(r.arrivalTime)}</td>
+                    <td><span class="badge ${r.status === "Present" ? "badge-emerald" : "badge-warn"}">${escapeHtml2(r.status)}</span></td>
+                    <td><span class="badge ${r.excelSynced ? "badge-emerald" : "badge-warn"}">${r.excelSynced ? "Synced" : "Pending"}</span></td>
+                  </tr>
+                `
+  ).join("") : `<tr><td colspan="4" class="empty-cell">No attendance records for this student yet.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// src/js/attendance.js
+import {
+  doc as doc5,
+  getDoc as getDoc2,
+  setDoc as setDoc2,
+  updateDoc as updateDoc4,
+  addDoc as addDoc4,
+  collection as collection5,
+  serverTimestamp as serverTimestamp5
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+var DEFAULT_AVATAR2 = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23334155%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2211%22%20fill%3D%22%2394a3b8%22/%3E%3Cpath%20d%3D%22M10%2060c2-14%2012-20%2022-20s20%206%2022%2020z%22%20fill%3D%22%2394a3b8%22/%3E%3C/svg%3E";
+function escapeHtml3(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function getLocalTodayDate() {
+  const now = /* @__PURE__ */ new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+function getLocalCurrentTime() {
+  const now = /* @__PURE__ */ new Date();
+  const hh = String(now.getHours()).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
+  const ss = String(now.getSeconds()).padStart(2, "0");
+  return `${hh}:${mm}:${ss}`;
+}
+function renderKelganSection(state, callbacks) {
+  const tbody = document.getElementById("kelgan-tbody");
+  const countEl = document.getElementById("kelgan-daily-count");
+  const navBadge = document.getElementById("nav-kelgan-badge");
+  const dateInput = document.getElementById("kelgan-date-filter");
+  if (!tbody) return;
+  const today = getLocalTodayDate();
+  if (dateInput && !dateInput.value) {
+    dateInput.value = today;
+  }
+  const targetDate = dateInput?.value || today;
+  const search = (document.getElementById("kelgan-search")?.value || "").trim().toLowerCase();
+  const groupFilter = document.getElementById("kelgan-group-filter")?.value || "";
+  const todayPresentCount = state.attendance.filter(
+    (a) => a.date === today && (a.status === "Present" || a.status === "Late")
+  ).length;
+  if (navBadge) navBadge.textContent = String(todayPresentCount);
+  const filtered = state.attendance.filter((a) => {
+    const matchesDate = a.date === targetDate;
+    const matchesGroup = !groupFilter || a.groupName === groupFilter;
+    const matchesSearch = !search || String(a.fullName).toLowerCase().includes(search) || String(a.studentId).toLowerCase().includes(search);
+    return matchesDate && matchesGroup && matchesSearch;
+  }).sort((a, b) => String(b.arrivalTime).localeCompare(String(a.arrivalTime)));
+  if (countEl) countEl.textContent = String(filtered.length);
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="empty-cell">No arrivals recorded for ${escapeHtml3(targetDate)}.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map((r) => {
+    const studentObj = state.students.find((s) => s.studentId === r.studentId);
+    const photo = r.photoURL || studentObj?.photoURL || DEFAULT_AVATAR2;
+    const syncHtml = r.excelSynced ? `<span class="badge badge-emerald">Synced</span>` : `<button type="button" class="btn btn-sm btn-danger" data-retry-record="${escapeHtml3(r.recordId)}" title="${escapeHtml3(r.syncError || "Pending OneDrive sync")}">Retry Sync</button>`;
+    return `
+        <tr>
+          <td>
+            <img src="${escapeHtml3(photo)}" alt="${escapeHtml3(r.fullName)}" class="avatar-sm" onerror="this.src='${DEFAULT_AVATAR2}'" />
+          </td>
+          <td><strong>${escapeHtml3(r.fullName)}</strong></td>
+          <td><span class="badge badge-neutral font-mono">${escapeHtml3(r.studentId)}</span></td>
+          <td><span class="badge badge-cyan">${escapeHtml3(r.groupName)}</span></td>
+          <td class="font-mono">${escapeHtml3(r.date)}</td>
+          <td class="font-mono text-emerald"><strong>${escapeHtml3(r.arrivalTime)}</strong></td>
+          <td><span class="badge ${r.status === "Present" ? "badge-emerald" : "badge-warn"}">${escapeHtml3(r.status)}</span></td>
+          <td>${syncHtml}</td>
+        </tr>
+      `;
+  }).join("");
+  tbody.querySelectorAll("[data-retry-record]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const rec = state.attendance.find((a) => a.recordId === btn.dataset.retryRecord);
+      if (rec && callbacks.onRetrySingleSync) {
+        callbacks.onRetrySingleSync(rec);
+      }
+    });
+  });
+}
+function renderHistorySection(state, callbacks) {
+  const tbody = document.getElementById("history-tbody");
+  const absentTbody = document.getElementById("absent-tbody");
+  const absentCountEl = document.getElementById("history-absent-count");
+  const absentTargetDateEl = document.getElementById("absent-target-date");
+  if (!tbody) return;
+  const search = (document.getElementById("history-search")?.value || "").trim().toLowerCase();
+  const groupFilter = document.getElementById("history-group-filter")?.value || "";
+  const dateFilter = document.getElementById("history-date-filter")?.value || "";
+  const monthFilter = document.getElementById("history-month-filter")?.value || "";
+  const filtered = state.attendance.filter((a) => {
+    const matchesGroup = !groupFilter || a.groupName === groupFilter;
+    const matchesDate = !dateFilter || a.date === dateFilter;
+    const matchesMonth = !monthFilter || String(a.date).startsWith(monthFilter);
+    const matchesSearch = !search || String(a.fullName).toLowerCase().includes(search) || String(a.studentId).toLowerCase().includes(search);
+    return matchesGroup && matchesDate && matchesMonth && matchesSearch;
+  }).sort((a, b) => {
+    const dCmp = String(b.date).localeCompare(String(a.date));
+    return dCmp !== 0 ? dCmp : String(b.arrivalTime).localeCompare(String(a.arrivalTime));
+  });
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="empty-cell">No attendance records match the selected filters.</td></tr>`;
+  } else {
+    tbody.innerHTML = filtered.map(
+      (r) => `
+        <tr>
+          <td class="font-mono">${escapeHtml3(r.date)}</td>
+          <td><strong>${escapeHtml3(r.fullName)}</strong></td>
+          <td class="font-mono">${escapeHtml3(r.studentId)}</td>
+          <td><span class="badge badge-cyan">${escapeHtml3(r.groupName)}</span></td>
+          <td class="font-mono">${escapeHtml3(r.arrivalTime)}</td>
+          <td><span class="badge ${r.status === "Present" ? "badge-emerald" : r.status === "Absent" ? "badge-rose" : "badge-warn"}">${escapeHtml3(r.status)}</span></td>
+          <td><span class="badge ${r.excelSynced ? "badge-emerald" : "badge-warn"}">${r.excelSynced ? "Synced" : "Pending"}</span></td>
+          <td class="text-right">
+            <button type="button" class="btn btn-sm btn-ghost" data-edit-att="${escapeHtml3(r.recordId)}">Edit / Audit</button>
+          </td>
+        </tr>
+      `
+    ).join("");
+    tbody.querySelectorAll("[data-edit-att]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const rec = state.attendance.find((a) => a.recordId === btn.dataset.editAtt);
+        if (rec && callbacks.onOpenEditAttendance) {
+          callbacks.onOpenEditAttendance(rec);
+        }
+      });
+    });
+  }
+  const targetAbsentDate = dateFilter || getLocalTodayDate();
+  if (absentTargetDateEl) absentTargetDateEl.textContent = targetAbsentDate;
+  const presentIdsOnDate = new Set(
+    state.attendance.filter((a) => a.date === targetAbsentDate && a.status !== "Absent").map((a) => a.studentId)
+  );
+  const absentees = state.students.filter((s) => {
+    const matchesGroup = !groupFilter || s.groupName === groupFilter;
+    return matchesGroup && !presentIdsOnDate.has(s.studentId);
+  });
+  if (absentCountEl) absentCountEl.textContent = String(absentees.length);
+  if (absentTbody) {
+    if (!absentees.length) {
+      absentTbody.innerHTML = `<tr><td colspan="5" class="empty-cell">Zero absent students for ${escapeHtml3(targetAbsentDate)}.</td></tr>`;
+    } else {
+      absentTbody.innerHTML = absentees.map(
+        (s) => `
+          <tr>
+            <td><strong>${escapeHtml3(s.fullName)}</strong></td>
+            <td class="font-mono">${escapeHtml3(s.studentId)}</td>
+            <td><span class="badge badge-cyan">${escapeHtml3(s.groupName)}</span></td>
+            <td class="font-mono">${escapeHtml3(s.phone)}</td>
+            <td class="text-right">
+              <div class="btn-row" style="justify-content:flex-end;">
+                <button type="button" class="btn btn-sm btn-emerald" data-mark-absent-stu="${s.id}" data-mark-status="Present">Mark Present</button>
+                <button type="button" class="btn btn-sm btn-secondary" data-mark-absent-stu="${s.id}" data-mark-status="Excused">Mark Excused</button>
+              </div>
+            </td>
+          </tr>
+        `
+      ).join("");
+      absentTbody.querySelectorAll("[data-mark-absent-stu]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const stu = state.students.find((item) => item.id === btn.dataset.markAbsentStu);
+          if (stu && callbacks.onQuickMarkStudent) {
+            callbacks.onQuickMarkStudent(stu, targetAbsentDate, btn.dataset.markStatus);
+          }
+        });
+      });
+    }
+  }
+}
+async function saveAttendanceCorrection({
+  record,
+  newStatus,
+  newTime,
+  reason,
+  adminEmail,
+  onExcelSyncRequested
+}) {
+  const { db } = getFirebaseHandles();
+  const cleanReason = String(reason || "").trim();
+  if (!cleanReason) throw new Error("An audit reason is required when editing attendance.");
+  const prevSummary = `${record.status} @ ${record.arrivalTime}`;
+  const nextSummary = `${newStatus} @ ${newTime}`;
+  await updateDoc4(doc5(db, "attendance", record.recordId), {
+    status: newStatus,
+    arrivalTime: newTime,
+    excelSynced: false,
+    syncStatus: "retry_requested",
+    updatedAt: serverTimestamp5()
+  });
+  await addDoc4(collection5(db, "auditLogs"), {
+    action: "ATTENDANCE_CORRECTED",
+    recordId: record.recordId,
+    studentId: record.studentId,
+    details: `${record.fullName} (${record.date}): ${prevSummary} \u2192 ${nextSummary} | Reason: ${cleanReason}`,
+    performedBy: adminEmail || "admin",
+    timestamp: serverTimestamp5()
+  });
+  if (typeof onExcelSyncRequested === "function") {
+    onExcelSyncRequested({
+      ...record,
+      status: newStatus,
+      arrivalTime: newTime
+    });
+  }
+}
+
+// src/js/excel-sync.js
+import {
+  doc as doc6,
+  setDoc as setDoc3,
+  updateDoc as updateDoc5,
+  serverTimestamp as serverTimestamp6
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+var MS_CONFIG_KEY = "attendly_ms_graph_config_v1";
+var GRAPH_SCOPES = ["User.Read", "Files.ReadWrite"];
+var GRAPH_BASE = "https://graph.microsoft.com/v1.0";
+var msalInstance = null;
+var activeAccount = null;
+function getMsConfig() {
+  try {
+    const saved = localStorage.getItem(MS_CONFIG_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.clientId) return parsed;
+    }
+  } catch (_) {
+  }
+  return {
+    clientId: "",
+    tenantId: "common",
+    workbookName: "StudentAttendance.xlsx",
+    tableName: "AttendanceTable"
+  };
+}
+async function saveMsConfig(cfg) {
+  const clean = {
+    clientId: String(cfg.clientId || "").trim(),
+    tenantId: String(cfg.tenantId || "common").trim() || "common",
+    workbookName: String(cfg.workbookName || "StudentAttendance.xlsx").trim() || "StudentAttendance.xlsx",
+    tableName: String(cfg.tableName || "AttendanceTable").trim() || "AttendanceTable"
+  };
+  localStorage.setItem(MS_CONFIG_KEY, JSON.stringify(clean));
+  const { db } = getFirebaseHandles();
+  if (db) {
+    try {
+      await setDoc3(
+        doc6(db, "settings", "microsoftGraph"),
+        {
+          ...clean,
+          updatedAt: serverTimestamp6()
+        },
+        { merge: true }
+      );
+    } catch (_) {
+    }
+  }
+  msalInstance = null;
+  activeAccount = null;
+  return clean;
+}
+async function initMsalClient() {
+  const cfg = getMsConfig();
+  if (!cfg.clientId || typeof window.msal === "undefined") {
+    return null;
+  }
+  if (!msalInstance) {
+    msalInstance = new window.msal.PublicClientApplication({
+      auth: {
+        clientId: cfg.clientId,
+        authority: `https://login.microsoftonline.com/${encodeURIComponent(cfg.tenantId)}`,
+        redirectUri: window.location.origin
+      },
+      cache: {
+        cacheLocation: "localStorage",
+        storeAuthStateInCookie: false
+      }
+    });
+    if (typeof msalInstance.initialize === "function") {
+      await msalInstance.initialize();
+    }
+    const accounts = msalInstance.getAllAccounts();
+    if (accounts.length > 0) {
+      activeAccount = accounts[0];
+    }
+  }
+  return msalInstance;
+}
+function getConnectedMicrosoftAccount() {
+  return activeAccount;
+}
+async function signInMicrosoftAccount() {
+  const client = await initMsalClient();
+  if (!client) {
+    throw new Error("Enter your Microsoft Entra Application (Client) ID in Settings first.");
+  }
+  const response = await client.loginPopup({
+    scopes: GRAPH_SCOPES,
+    prompt: "select_account"
+  });
+  if (response && response.account) {
+    activeAccount = response.account;
+  }
+  return activeAccount;
+}
+async function signOutMicrosoftAccount() {
+  const client = await initMsalClient();
+  if (client && activeAccount) {
+    await client.logoutPopup({ account: activeAccount });
+  }
+  activeAccount = null;
+}
+async function acquireDelegatedToken() {
+  const client = await initMsalClient();
+  if (!client || !activeAccount) {
+    throw new Error("Microsoft OneDrive account is not connected in Settings.");
+  }
+  try {
+    const silent = await client.acquireTokenSilent({
+      scopes: GRAPH_SCOPES,
+      account: activeAccount
+    });
+    return silent.accessToken;
+  } catch (err) {
+    throw new Error("Microsoft session expired. Click 'Connect Microsoft Account' in Settings to refresh token.");
+  }
+}
+async function verifyOrInitializeWorkbook() {
+  const token = await acquireDelegatedToken();
+  const cfg = getMsConfig();
+  const encodedFile = encodeURIComponent(cfg.workbookName);
+  const checkRes = await fetch(`${GRAPH_BASE}/me/drive/root:/${encodedFile}`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  if (checkRes.status === 404) {
+    if (typeof window.XLSX === "undefined") {
+      throw new Error("SheetJS library unavailable to build initial workbook.");
+    }
+    const wb = window.XLSX.utils.book_new();
+    const ws = window.XLSX.utils.aoa_to_sheet([
+      [
+        "Record ID",
+        "Student ID",
+        "Full Name",
+        "Group",
+        "Date",
+        "Arrival Time",
+        "Attendance Status"
+      ]
+    ]);
+    window.XLSX.utils.book_append_sheet(wb, ws, "Attendance");
+    const buffer = window.XLSX.write(wb, { type: "array", bookType: "xlsx" });
+    const uploadRes = await fetch(
+      `${GRAPH_BASE}/me/drive/root:/${encodedFile}:/content`,
+      {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        },
+        body: buffer
+      }
+    );
+    if (!uploadRes.ok) {
+      const txt = await uploadRes.text();
+      throw new Error(`Failed to create ${cfg.workbookName} in OneDrive (${uploadRes.status}): ${txt}`);
+    }
+    const tableRes = await fetch(
+      `${GRAPH_BASE}/me/drive/root:/${encodedFile}:/workbook/worksheets('Attendance')/tables/add`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          address: "A1:G1",
+          hasHeaders: true
+        })
+      }
+    );
+    if (tableRes.ok) {
+      const createdTable = await tableRes.json();
+      if (createdTable.id && createdTable.name !== cfg.tableName) {
+        await fetch(
+          `${GRAPH_BASE}/me/drive/root:/${encodedFile}:/workbook/tables/${encodeURIComponent(
+            createdTable.id
+          )}`,
+          {
+            method: "PATCH",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ name: cfg.tableName })
+          }
+        );
+      }
+    }
+    return { created: true, workbookName: cfg.workbookName, tableName: cfg.tableName };
+  }
+  if (!checkRes.ok) {
+    const errText = await checkRes.text();
+    throw new Error(`OneDrive lookup failed (${checkRes.status}): ${errText}`);
+  }
+  const tblCheck = await fetch(
+    `${GRAPH_BASE}/me/drive/root:/${encodedFile}:/workbook/tables/${encodeURIComponent(cfg.tableName)}`,
+    {
+      headers: { Authorization: `Bearer ${token}` }
+    }
+  );
+  if (!tblCheck.ok) {
+    throw new Error(
+      `Workbook '${cfg.workbookName}' found, but Excel Table '${cfg.tableName}' was not found inside it.`
+    );
+  }
+  return { created: false, workbookName: cfg.workbookName, tableName: cfg.tableName };
+}
+async function syncRecordToOneDrive(record) {
+  const { db } = getFirebaseHandles();
+  const cfg = getMsConfig();
+  try {
+    const token = await acquireDelegatedToken();
+    const encodedFile = encodeURIComponent(cfg.workbookName);
+    const encodedTable = encodeURIComponent(cfg.tableName);
+    const rowsRes = await fetch(
+      `${GRAPH_BASE}/me/drive/root:/${encodedFile}:/workbook/tables/${encodedTable}/rows?$select=values`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/json"
+        }
+      }
+    );
+    if (!rowsRes.ok) {
+      const errTxt = await rowsRes.text();
+      throw new Error(`Graph API table read failed (${rowsRes.status}): ${errTxt}`);
+    }
+    const rowsPayload = await rowsRes.json();
+    const existingRows = Array.isArray(rowsPayload.value) ? rowsPayload.value : [];
+    const alreadyExists = existingRows.some(
+      (row) => Array.isArray(row.values) && Array.isArray(row.values[0]) && String(row.values[0][0]).trim() === String(record.recordId).trim()
+    );
+    if (!alreadyExists) {
+      const addRes = await fetch(
+        `${GRAPH_BASE}/me/drive/root:/${encodedFile}:/workbook/tables/${encodedTable}/rows/add`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            index: null,
+            values: [
+              [
+                String(record.recordId || ""),
+                String(record.studentId || ""),
+                String(record.fullName || ""),
+                String(record.groupName || ""),
+                String(record.date || ""),
+                String(record.arrivalTime || ""),
+                String(record.status || "Present")
+              ]
+            ]
+          })
+        }
+      );
+      if (!addRes.ok) {
+        const errBody = await addRes.text();
+        throw new Error(`Graph API rows/add failed (${addRes.status}): ${errBody}`);
+      }
+    }
+    if (db) {
+      await updateDoc5(doc6(db, "attendance", record.recordId), {
+        excelSynced: true,
+        syncStatus: "synced",
+        syncError: null,
+        syncedAt: serverTimestamp6()
+      });
+    }
+    return { ok: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    if (db && record?.recordId) {
+      try {
+        await updateDoc5(doc6(db, "attendance", record.recordId), {
+          excelSynced: false,
+          syncStatus: "pending",
+          syncError: message.slice(0, 400)
+        });
+      } catch (_) {
+      }
+    }
+    return { ok: false, error: message };
+  }
+}
+async function retryPendingQueue(pendingRecords) {
+  if (activeAccount) {
+    let synced = 0;
+    let failed = 0;
+    let lastError = "";
+    for (const rec of pendingRecords) {
+      const res = await syncRecordToOneDrive(rec);
+      if (res.ok) {
+        synced++;
+      } else {
+        failed++;
+        lastError = res.error || "Sync error";
+      }
+    }
+    return { synced, failed, lastError };
+  }
+  const { functions } = getFirebaseHandles();
+  if (!functions) {
+    throw new Error("Connect Microsoft account in Settings or deploy Firebase Cloud Functions.");
+  }
+  const callable = httpsCallable(functions, "retryPendingExcelSync");
+  const resp = await callable();
+  return {
+    synced: resp.data?.syncedCount || 0,
+    failed: resp.data?.failedCount || 0,
+    lastError: resp.data?.errors?.[0]?.error || ""
+  };
+}
+
+// src/js/reports.js
+function escapeHtml4(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function getDateDaysAgo(days) {
+  const d = /* @__PURE__ */ new Date();
+  d.setDate(d.getDate() - days);
+  return d.toISOString().slice(0, 10);
+}
+function applyReportPresetDefaults() {
+  const typeEl = document.getElementById("rep-type");
+  const startEl = document.getElementById("rep-start-date");
+  const endEl = document.getElementById("rep-end-date");
+  if (!typeEl || !startEl || !endEl) return;
+  const today = getLocalTodayDate();
+  const type = typeEl.value;
+  if (type === "daily") {
+    startEl.value = today;
+    endEl.value = today;
+  } else if (type === "weekly") {
+    startEl.value = getDateDaysAgo(6);
+    endEl.value = today;
+  } else if (type === "monthly") {
+    startEl.value = `${today.slice(0, 7)}-01`;
+    endEl.value = today;
+  } else if (type === "complete") {
+    startEl.value = "";
+    endEl.value = "";
+  }
+}
+function getFilteredReportRows(state) {
+  const startDate = document.getElementById("rep-start-date")?.value || "";
+  const endDate = document.getElementById("rep-end-date")?.value || "";
+  const groupFilter = document.getElementById("rep-group")?.value || "";
+  const studentFilter = document.getElementById("rep-student")?.value || "";
+  return state.attendance.filter((r) => {
+    if (startDate && r.date < startDate) return false;
+    if (endDate && r.date > endDate) return false;
+    if (groupFilter && r.groupName !== groupFilter) return false;
+    if (studentFilter && r.studentId !== studentFilter) return false;
+    return true;
+  }).sort((a, b) => {
+    const d = String(b.date).localeCompare(String(a.date));
+    return d !== 0 ? d : String(b.arrivalTime).localeCompare(String(a.arrivalTime));
+  });
+}
+function renderReportPreview(state) {
+  const tbody = document.getElementById("rep-preview-tbody");
+  const countEl = document.getElementById("rep-preview-count");
+  if (!tbody) return;
+  const rows = getFilteredReportRows(state);
+  if (countEl) countEl.textContent = String(rows.length);
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="empty-cell">No attendance records match the selected report filters.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.slice(0, 150).map(
+    (r) => `
+      <tr>
+        <td class="font-mono" style="font-size:0.8rem;">${escapeHtml4(r.recordId)}</td>
+        <td class="font-mono">${escapeHtml4(r.studentId)}</td>
+        <td><strong>${escapeHtml4(r.fullName)}</strong></td>
+        <td><span class="badge badge-cyan">${escapeHtml4(r.groupName)}</span></td>
+        <td class="font-mono">${escapeHtml4(r.date)}</td>
+        <td class="font-mono">${escapeHtml4(r.arrivalTime)}</td>
+        <td><span class="badge ${r.status === "Present" ? "badge-emerald" : "badge-warn"}">${escapeHtml4(r.status)}</span></td>
+      </tr>
+    `
+  ).join("");
+}
+function exportRowsToXlsx(rows, filenamePrefix = "Attendly_Report") {
+  if (typeof window.XLSX === "undefined") {
+    throw new Error("SheetJS (XLSX) library is not loaded.");
+  }
+  if (!rows.length) {
+    throw new Error("No attendance records to export for the selected criteria.");
+  }
+  const formattedRows = rows.map((r) => ({
+    "Record ID": r.recordId || "",
+    "Student ID": r.studentId || "",
+    "Full Name": r.fullName || "",
+    "Group": r.groupName || "",
+    "Date": r.date || "",
+    "Arrival Time": r.arrivalTime || "",
+    "Attendance Status": r.status || "Present",
+    "OneDrive Synced": r.excelSynced ? "Yes" : "Pending"
+  }));
+  const wb = window.XLSX.utils.book_new();
+  const ws = window.XLSX.utils.json_to_sheet(formattedRows);
+  ws["!cols"] = [
+    { wch: 24 },
+    { wch: 16 },
+    { wch: 28 },
+    { wch: 20 },
+    { wch: 14 },
+    { wch: 15 },
+    { wch: 18 },
+    { wch: 16 }
+  ];
+  window.XLSX.utils.book_append_sheet(wb, ws, "AttendanceReport");
+  const summaryRows = [
+    { Metric: "Generated By", Value: "ATTENDLY Smart Student Attendance System" },
+    { Metric: "Export Timestamp", Value: (/* @__PURE__ */ new Date()).toLocaleString() },
+    { Metric: "Total Exported Records", Value: rows.length },
+    {
+      Metric: "Present Count",
+      Value: rows.filter((r) => r.status === "Present").length
+    },
+    {
+      Metric: "Late / Excused Count",
+      Value: rows.filter((r) => r.status === "Late" || r.status === "Excused").length
+    }
+  ];
+  const summaryWs = window.XLSX.utils.json_to_sheet(summaryRows);
+  summaryWs["!cols"] = [{ wch: 26 }, { wch: 42 }];
+  window.XLSX.utils.book_append_sheet(wb, summaryWs, "Summary");
+  const stamp = getLocalTodayDate();
+  window.XLSX.writeFile(wb, `${filenamePrefix}_${stamp}.xlsx`);
+}
+
+// src/js/dashboard.js
+var DEFAULT_AVATAR3 = "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23334155%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2211%22%20fill%3D%22%2394a3b8%22/%3E%3Cpath%20d%3D%22M10%2060c2-14%2012-20%2022-20s20%206%2022%2020z%22%20fill%3D%22%2394a3b8%22/%3E%3C/svg%3E";
+var weeklyChart = null;
+var dailyChart = null;
+var monthlyChart = null;
+function escapeHtml5(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function getLastNDates(n) {
+  const arr = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const d = /* @__PURE__ */ new Date();
+    d.setDate(d.getDate() - i);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    arr.push(`${y}-${m}-${day}`);
+  }
+  return arr;
+}
+function renderDashboard(state, callbacks = {}) {
+  const today = getLocalTodayDate();
+  const totalStudents = state.students.length;
+  const totalGroups = state.groups.length;
+  const todaysRecords = state.attendance.filter((a) => a.date === today);
+  const presentTodayIds = new Set(
+    todaysRecords.filter((a) => a.status === "Present" || a.status === "Late").map((a) => a.studentId)
+  );
+  const presentToday = presentTodayIds.size;
+  const absentToday = Math.max(0, totalStudents - presentToday);
+  const attendanceRate = totalStudents > 0 ? Math.round(presentToday / totalStudents * 100) : 0;
+  const setTxt = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(val);
+  };
+  setTxt("dash-total-students", totalStudents);
+  setTxt("dash-present-today", presentToday);
+  setTxt("dash-absent-today", absentToday);
+  setTxt("dash-total-groups", totalGroups);
+  setTxt("dash-attendance-rate", `${attendanceRate}%`);
+  setTxt("dash-today-date", `Date: ${today}`);
+  const pendingRecords = state.attendance.filter((a) => !a.excelSynced);
+  setTxt("dash-pending-count", pendingRecords.length);
+  setTxt("dash-came-list-count", presentToday);
+  setTxt("dash-absent-list-count", absentToday);
+  const arrivalsBox = document.getElementById("dash-latest-arrivals");
+  if (arrivalsBox) {
+    const latest = [...todaysRecords].filter((a) => a.status !== "Absent").sort((a, b) => String(b.arrivalTime).localeCompare(String(a.arrivalTime))).slice(0, 12);
+    if (!latest.length) {
+      arrivalsBox.innerHTML = `<div class="empty-state">No students have scanned the classroom QR today (${escapeHtml5(today)}).</div>`;
+    } else {
+      arrivalsBox.innerHTML = latest.map((r) => {
+        const stu = state.students.find((s) => s.studentId === r.studentId);
+        const photo = r.photoURL || stu?.photoURL || DEFAULT_AVATAR3;
+        return `
+          <div class="feed-item">
+            <div class="feed-left">
+              <img src="${escapeHtml5(photo)}" alt="${escapeHtml5(r.fullName)}" class="avatar-sm" onerror="this.src='${DEFAULT_AVATAR3}'" />
+              <div>
+                <strong>${escapeHtml5(r.fullName)}</strong>
+                <span>${escapeHtml5(r.groupName)} \u2022 <span class="font-mono text-emerald">${escapeHtml5(r.arrivalTime)}</span></span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap; justify-content:flex-end;">
+              <span class="badge ${r.status === "Present" ? "badge-emerald" : "badge-warn"}">${escapeHtml5(r.status)}</span>
+              <button type="button" class="btn btn-sm btn-ghost" data-dash-mark-absent="${escapeHtml5(r.recordId)}" title="Remove from Came list">Undo</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      arrivalsBox.querySelectorAll("[data-dash-mark-absent]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (callbacks.onMarkRecordAbsent) {
+            callbacks.onMarkRecordAbsent(btn.dataset.dashMarkAbsent);
+          }
+        });
+      });
+    }
+  }
+  const absentBox = document.getElementById("dash-absent-students-list");
+  if (absentBox) {
+    const absentStudents = state.students.filter((s) => !presentTodayIds.has(s.studentId));
+    if (!state.students.length) {
+      absentBox.innerHTML = `<div class="empty-state">No students registered yet. Students can register on <code>student.html</code> or you can add them in <strong>Students</strong>.</div>`;
+    } else if (!absentStudents.length) {
+      absentBox.innerHTML = `<div class="empty-state">All ${totalStudents} registered students have arrived today!</div>`;
+    } else {
+      absentBox.innerHTML = absentStudents.slice(0, 12).map(
+        (s) => `
+          <div class="feed-item">
+            <div class="feed-left">
+              <img src="${escapeHtml5(s.photoURL || DEFAULT_AVATAR3)}" alt="${escapeHtml5(s.fullName)}" class="avatar-sm" onerror="this.src='${DEFAULT_AVATAR3}'" />
+              <div>
+                <strong>${escapeHtml5(s.fullName)}</strong>
+                <span>${escapeHtml5(s.groupName)} \u2022 <span class="font-mono">${escapeHtml5(s.studentId)}</span></span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.35rem;">
+              <button type="button" class="btn btn-sm btn-emerald" data-dash-present-stu="${s.id}">Mark Came</button>
+              <button type="button" class="btn btn-sm btn-secondary" data-dash-excused-stu="${s.id}">Excused</button>
+            </div>
+          </div>
+        `
+      ).join("");
+      absentBox.querySelectorAll("[data-dash-present-stu]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const stu = state.students.find((item) => item.id === btn.dataset.dashPresentStu);
+          if (stu && callbacks.onQuickMarkStudent) {
+            callbacks.onQuickMarkStudent(stu, today, "Present");
+          }
+        });
+      });
+      absentBox.querySelectorAll("[data-dash-excused-stu]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const stu = state.students.find((item) => item.id === btn.dataset.dashExcusedStu);
+          if (stu && callbacks.onQuickMarkStudent) {
+            callbacks.onQuickMarkStudent(stu, today, "Excused");
+          }
+        });
+      });
+    }
+  }
+  const activityBox = document.getElementById("dash-recent-activity");
+  if (activityBox) {
+    const logs = state.auditLogs.slice(0, 6);
+    if (!logs.length) {
+      activityBox.innerHTML = `<div class="empty-state">No system or audit events logged yet.</div>`;
+    } else {
+      activityBox.innerHTML = logs.map(
+        (l) => `
+          <div class="feed-item">
+            <div class="feed-left">
+              <div>
+                <strong>${escapeHtml5(l.action)}</strong>
+                <span>${escapeHtml5(l.details || "")}</span>
+              </div>
+            </div>
+            <span class="badge badge-neutral">${escapeHtml5(l.performedBy || "admin")}</span>
+          </div>
+        `
+      ).join("");
+    }
+  }
+  updateDashboardCharts(state, presentToday, absentToday);
+}
+function updateDashboardCharts(state, presentToday, absentToday) {
+  if (typeof window.Chart === "undefined") return;
+  const commonGridColor = "rgba(148, 163, 184, 0.12)";
+  const commonTickColor = "#94a3b8";
+  const last7 = getLastNDates(7);
+  const weeklyCounts = last7.map(
+    (d) => state.attendance.filter(
+      (a) => a.date === d && (a.status === "Present" || a.status === "Late")
+    ).length
+  );
+  const weeklyCtx = document.getElementById("chart-weekly");
+  if (weeklyCtx) {
+    if (weeklyChart) weeklyChart.destroy();
+    weeklyChart = new window.Chart(weeklyCtx, {
+      type: "bar",
+      data: {
+        labels: last7.map((d) => d.slice(5)),
+        datasets: [
+          {
+            label: "Students Present",
+            data: weeklyCounts,
+            backgroundColor: "rgba(59, 130, 246, 0.78)",
+            borderColor: "#3b82f6",
+            borderWidth: 1,
+            borderRadius: 8
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: commonTickColor } },
+          y: {
+            beginAtZero: true,
+            ticks: { color: commonTickColor, precision: 0 },
+            grid: { color: commonGridColor }
+          }
+        }
+      }
+    });
+  }
+  const dailyCtx = document.getElementById("chart-daily");
+  if (dailyCtx) {
+    if (dailyChart) dailyChart.destroy();
+    dailyChart = new window.Chart(dailyCtx, {
+      type: "doughnut",
+      data: {
+        labels: ["Present Today", "Absent Today"],
+        datasets: [
+          {
+            data: [presentToday, absentToday],
+            backgroundColor: ["#10b981", "rgba(239, 68, 68, 0.72)"],
+            borderColor: "#0b1120",
+            borderWidth: 3
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "68%",
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: { color: commonTickColor, padding: 14 }
+          }
+        }
+      }
+    });
+  }
+  const last30 = getLastNDates(30);
+  const monthlyCounts = last30.map(
+    (d) => state.attendance.filter(
+      (a) => a.date === d && (a.status === "Present" || a.status === "Late")
+    ).length
+  );
+  const monthlyCtx = document.getElementById("chart-monthly");
+  if (monthlyCtx) {
+    if (monthlyChart) monthlyChart.destroy();
+    monthlyChart = new window.Chart(monthlyCtx, {
+      type: "line",
+      data: {
+        labels: last30.map((d) => d.slice(5)),
+        datasets: [
+          {
+            label: "Daily Check-Ins",
+            data: monthlyCounts,
+            borderColor: "#06b6d4",
+            backgroundColor: "rgba(6, 182, 212, 0.14)",
+            fill: true,
+            tension: 0.35,
+            pointRadius: 2.5,
+            pointBackgroundColor: "#22d3ee"
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: commonTickColor, maxTicksLimit: 10 } },
+          y: {
+            beginAtZero: true,
+            ticks: { color: commonTickColor, precision: 0 },
+            grid: { color: commonGridColor }
+          }
+        }
+      }
+    });
+  }
+}
+
+// src/js/app.js
+var appState = {
+  user: null,
+  isAdmin: false,
+  students: [],
+  attendance: [],
+  groups: [],
+  auditLogs: [],
+  activeQrStudent: null,
+  unsubscribers: []
+};
+var SECTION_META = {
+  dashboard: ["Dashboard", "Real-time learning centre statistics & sync status"],
+  students: ["Students", "Register students, manage profiles & generate QR cards"],
+  kelgan: ["Kelgan o\u2018quvchilar", "Live daily arrival monitor & instant Excel export"],
+  history: ["Attendance History", "Historical logs, absent student tracking & audit corrections"],
+  groups: ["Groups", "Manage learning cohorts, teachers & student assignments"],
+  reports: ["Excel Reports", "Generate formatted .XLSX attendance spreadsheets"],
+  settings: ["Settings", "Firebase connection, Microsoft OneDrive Graph API & audit trail"]
+};
+function showToast(message, type = "info") {
+  const container = document.getElementById("toast-container");
+  if (!container) return;
+  const el = document.createElement("div");
+  el.className = `toast toast-${type}`;
+  el.textContent = message;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = "0";
+    setTimeout(() => el.remove(), 250);
+  }, 4200);
+}
+function escapeHtml6(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function openModal(modalId) {
+  const backdrop = document.getElementById("modal-backdrop");
+  if (!backdrop) return;
+  backdrop.querySelectorAll(".modal-box").forEach((m) => m.classList.add("hidden"));
+  const target = document.getElementById(modalId);
+  if (target) target.classList.remove("hidden");
+  backdrop.classList.remove("hidden");
+}
+function closeAllModals() {
+  const backdrop = document.getElementById("modal-backdrop");
+  if (!backdrop) return;
+  backdrop.classList.add("hidden");
+  backdrop.querySelectorAll(".modal-box").forEach((m) => m.classList.add("hidden"));
+}
+function updateTopbarStatusChips() {
+  const fbChip = document.getElementById("status-firebase");
+  const fbText = document.getElementById("status-firebase-text");
+  if (fbChip && fbText) {
+    if (isFirebaseConfigured() && appState.isAdmin) {
+      fbChip.className = "status-chip chip-ok";
+      fbText.textContent = "Firebase: Connected";
+    } else if (isFirebaseConfigured()) {
+      fbChip.className = "status-chip chip-warn";
+      fbText.textContent = "Firebase: Auth Pending";
+    } else {
+      fbChip.className = "status-chip chip-err";
+      fbText.textContent = "Firebase: Not Configured";
+    }
+  }
+  const exChip = document.getElementById("status-excel");
+  const exText = document.getElementById("status-excel-text");
+  const msBadge = document.getElementById("ms-connection-badge");
+  const msSignInBtn = document.getElementById("btn-ms-signin");
+  const msSignOutBtn = document.getElementById("btn-ms-signout");
+  const account = getConnectedMicrosoftAccount();
+  const pendingCount = appState.attendance.filter((a) => !a.excelSynced).length;
+  if (account) {
+    if (msBadge) {
+      msBadge.className = "badge badge-emerald";
+      msBadge.textContent = `Connected (${account.username})`;
+    }
+    if (msSignInBtn) msSignInBtn.classList.add("hidden");
+    if (msSignOutBtn) msSignOutBtn.classList.remove("hidden");
+    if (exChip && exText) {
+      if (pendingCount === 0) {
+        exChip.className = "status-chip chip-ok";
+        exText.textContent = "Excel Sync: Live & Synced";
+      } else {
+        exChip.className = "status-chip chip-warn";
+        exText.textContent = `Excel Sync: ${pendingCount} Pending`;
+      }
+    }
+  } else {
+    if (msBadge) {
+      msBadge.className = "badge badge-warn";
+      msBadge.textContent = "Not Connected";
+    }
+    if (msSignInBtn) msSignInBtn.classList.remove("hidden");
+    if (msSignOutBtn) msSignOutBtn.classList.add("hidden");
+    if (exChip && exText) {
+      exChip.className = "status-chip chip-warn";
+      exText.textContent = pendingCount > 0 ? `Excel Queue: ${pendingCount} Unsynced` : "Excel Sync: Standby";
+    }
+  }
+}
+function populateGroupDropdowns() {
+  const groupNames = appState.groups.map((g) => g.groupName);
+  const filterIds = [
+    "student-group-filter",
+    "kelgan-group-filter",
+    "history-group-filter",
+    "rep-group"
+  ];
+  for (const id of filterIds) {
+    const sel = document.getElementById(id);
+    if (!sel) continue;
+    const current = sel.value;
+    sel.innerHTML = `<option value="">All Groups</option>` + groupNames.map((name) => `<option value="${escapeHtml6(name)}">${escapeHtml6(name)}</option>`).join("");
+    if (groupNames.includes(current)) sel.value = current;
+  }
+  const stuGroupSel = document.getElementById("stu-group");
+  if (stuGroupSel) {
+    const current = stuGroupSel.value;
+    stuGroupSel.innerHTML = `<option value="">Select Group...</option>` + groupNames.map((name) => `<option value="${escapeHtml6(name)}">${escapeHtml6(name)}</option>`).join("");
+    if (groupNames.includes(current)) stuGroupSel.value = current;
+  }
+  const repStudentSel = document.getElementById("rep-student");
+  if (repStudentSel) {
+    const current = repStudentSel.value;
+    repStudentSel.innerHTML = `<option value="">All Students</option>` + appState.students.map(
+      (s) => `<option value="${escapeHtml6(s.studentId)}">${escapeHtml6(s.fullName)} (${escapeHtml6(s.studentId)})</option>`
+    ).join("");
+    repStudentSel.value = current;
+  }
+}
+function renderPendingQueueInSettings() {
+  const list = document.getElementById("pending-sync-list");
+  const countEl = document.getElementById("settings-pending-count");
+  const pending = appState.attendance.filter((a) => !a.excelSynced);
+  if (countEl) countEl.textContent = String(pending.length);
+  if (!list) return;
+  if (!pending.length) {
+    list.innerHTML = `<div class="empty-state">All attendance records are synchronized with OneDrive Excel.</div>`;
+    return;
+  }
+  list.innerHTML = pending.map(
+    (r) => `
+      <div class="feed-item">
+        <div class="feed-left">
+          <div>
+            <strong>${escapeHtml6(r.fullName)} (${escapeHtml6(r.date)} ${escapeHtml6(r.arrivalTime)})</strong>
+            <span class="text-rose">${escapeHtml6(r.syncError || "Queued for OneDrive Excel sync")}</span>
+          </div>
+        </div>
+        <span class="badge badge-warn font-mono">${escapeHtml6(r.recordId)}</span>
+      </div>
+    `
+  ).join("");
+}
+function renderAuditLogsInSettings() {
+  const list = document.getElementById("audit-logs-list");
+  if (!list) return;
+  if (!appState.auditLogs.length) {
+    list.innerHTML = `<div class="empty-state">No audit logs recorded yet.</div>`;
+    return;
+  }
+  list.innerHTML = appState.auditLogs.slice(0, 25).map(
+    (l) => `
+      <div class="feed-item">
+        <div class="feed-left">
+          <div>
+            <strong>${escapeHtml6(l.action)}</strong>
+            <span>${escapeHtml6(l.details || "")}</span>
+          </div>
+        </div>
+        <span class="badge badge-neutral">${escapeHtml6(l.performedBy || "admin")}</span>
+      </div>
+    `
+  ).join("");
+}
+function refreshAllViews() {
+  populateGroupDropdowns();
+  updateTopbarStatusChips();
+  renderDashboard(appState, {
+    onMarkRecordAbsent: async (recordId) => {
+      const rec = appState.attendance.find((a) => a.recordId === recordId);
+      if (!rec) return;
+      try {
+        await saveAttendanceCorrection({
+          record: rec,
+          newStatus: "Absent",
+          newTime: rec.arrivalTime || getLocalCurrentTime(),
+          reason: "Marked absent from Dashboard quick action",
+          adminEmail: appState.user?.email,
+          onExcelSyncRequested: (updatedRec) => syncRecordToOneDrive(updatedRec)
+        });
+        showToast(`Removed ${rec.fullName} from Came list.`, "info");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    },
+    onQuickMarkStudent: async (student, targetDate, status) => {
+      const { db } = getFirebaseHandles();
+      const recordId = `${student.studentId}_${targetDate}`;
+      const nowTime = getLocalCurrentTime();
+      try {
+        const record = {
+          recordId,
+          studentId: student.studentId,
+          fullName: student.fullName,
+          groupName: student.groupName,
+          photoURL: student.photoURL || "",
+          date: targetDate,
+          arrivalTime: nowTime,
+          status,
+          excelSynced: false,
+          syncStatus: "pending",
+          syncError: null,
+          recordedBy: appState.user?.email || "admin",
+          createdAt: serverTimestamp7()
+        };
+        await setDoc4(doc7(db, "attendance", recordId), record);
+        showToast(`Marked ${student.fullName} as ${status} on ${targetDate}.`, "success");
+        syncRecordToOneDrive(record);
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+  });
+  renderStudentsTable(appState, {
+    onViewQr: (student) => {
+      appState.activeQrStudent = student;
+      renderStudentQrCard(student);
+      openModal("modal-qr-card");
+    },
+    onViewProfile: (student) => {
+      renderStudentProfileModal(student, appState.attendance);
+      openModal("modal-student-profile");
+    },
+    onEditStudent: (student) => {
+      document.getElementById("student-modal-title").textContent = "Edit Student Information";
+      document.getElementById("stu-doc-id").value = student.id;
+      const idInput = document.getElementById("stu-id");
+      idInput.value = student.studentId;
+      idInput.readOnly = true;
+      document.getElementById("stu-fullname").value = student.fullName;
+      document.getElementById("stu-phone").value = student.phone;
+      document.getElementById("stu-group").value = student.groupName;
+      document.getElementById("stu-photo").value = "";
+      openModal("modal-student-form");
+    },
+    onDeleteStudent: async (student) => {
+      if (!confirm(`Delete student "${student.fullName}" (${student.studentId})? This action is logged.`)) {
+        return;
+      }
+      try {
+        await deleteStudentRecord({
+          student,
+          adminEmail: appState.user?.email
+        });
+        showToast(`Deleted ${student.fullName}.`, "info");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+  });
+  renderKelganSection(appState, {
+    onRetrySingleSync: async (rec) => {
+      showToast(`Retrying Excel sync for ${rec.fullName}...`, "info");
+      const res = await syncRecordToOneDrive(rec);
+      if (res.ok) {
+        showToast(`Synced ${rec.fullName} to OneDrive Excel!`, "success");
+      } else {
+        showToast(res.error || "Sync failed.", "error");
+      }
+    }
+  });
+  renderHistorySection(appState, {
+    onOpenEditAttendance: (rec) => {
+      document.getElementById("edit-att-record-id").value = rec.recordId;
+      document.getElementById("edit-att-student-info").textContent = `${rec.fullName} (${rec.studentId}) \u2014 ${rec.date}`;
+      document.getElementById("edit-att-status").value = rec.status || "Present";
+      document.getElementById("edit-att-time").value = rec.arrivalTime || "09:00:00";
+      document.getElementById("edit-att-reason").value = "";
+      openModal("modal-edit-attendance");
+    },
+    onQuickMarkStudent: async (student, targetDate, status) => {
+      const { db } = getFirebaseHandles();
+      const recordId = `${student.studentId}_${targetDate}`;
+      const nowTime = getLocalCurrentTime();
+      try {
+        const record = {
+          recordId,
+          studentId: student.studentId,
+          fullName: student.fullName,
+          groupName: student.groupName,
+          photoURL: student.photoURL || "",
+          date: targetDate,
+          arrivalTime: nowTime,
+          status,
+          excelSynced: false,
+          syncStatus: "pending",
+          syncError: null,
+          recordedBy: appState.user?.email || "admin",
+          createdAt: serverTimestamp7()
+        };
+        await setDoc4(doc7(db, "attendance", recordId), record);
+        showToast(`Marked ${student.fullName} as ${status} on ${targetDate}.`, "success");
+        syncRecordToOneDrive(record);
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+  });
+  renderGroupsSection(appState, {
+    onManageGroup: (groupDocId) => {
+      const group = appState.groups.find((g) => g.id === groupDocId);
+      if (!group) return;
+      document.getElementById("manage-group-title").textContent = `Manage Group: ${group.groupName}`;
+      document.getElementById("mg-group-id").value = group.id;
+      document.getElementById("mg-old-name").value = group.groupName;
+      document.getElementById("mg-new-name").value = group.groupName;
+      document.getElementById("mg-teacher").value = group.teacher || "";
+      const box = document.getElementById("mg-students-checklist");
+      if (!appState.students.length) {
+        box.innerHTML = `<div class="empty-state">No students registered yet.</div>`;
+      } else {
+        box.innerHTML = appState.students.map((s) => {
+          const inGroup = s.groupName === group.groupName;
+          return `
+              <div class="checklist-row">
+                <div>
+                  <strong>${escapeHtml6(s.fullName)}</strong>
+                  <span class="muted"> (${escapeHtml6(s.studentId)}) \u2022 Current: ${escapeHtml6(s.groupName)}</span>
+                </div>
+                <button type="button" class="btn btn-sm ${inGroup ? "btn-emerald" : "btn-secondary"}" data-assign-stu="${s.id}" ${inGroup ? "disabled" : ""}>
+                  ${inGroup ? "Assigned" : "Assign Here"}
+                </button>
+              </div>
+            `;
+        }).join("");
+        box.querySelectorAll("[data-assign-stu]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const stu = appState.students.find((item) => item.id === btn.dataset.assignStu);
+            if (!stu) return;
+            try {
+              await assignStudentToGroup({
+                studentDocId: stu.id,
+                studentName: stu.fullName,
+                newGroupName: group.groupName,
+                adminEmail: appState.user?.email
+              });
+              showToast(`Assigned ${stu.fullName} to ${group.groupName}.`, "success");
+              btn.textContent = "Assigned";
+              btn.disabled = true;
+            } catch (err) {
+              showToast(err.message, "error");
+            }
+          });
+        });
+      }
+      openModal("modal-manage-group");
+    },
+    onFilterAttendanceByGroup: (groupName) => {
+      switchSection("kelgan");
+      const sel = document.getElementById("kelgan-group-filter");
+      if (sel) sel.value = groupName;
+      refreshAllViews();
+    },
+    onDeleteGroup: async (groupDocId, groupName) => {
+      const assignedCount = appState.students.filter((s) => s.groupName === groupName).length;
+      const warn = assignedCount > 0 ? `Group "${groupName}" still has ${assignedCount} student(s). Delete group anyway?` : `Delete group "${groupName}"?`;
+      if (!confirm(warn)) return;
+      try {
+        await deleteGroupRecord({
+          docId: groupDocId,
+          groupName,
+          adminEmail: appState.user?.email
+        });
+        showToast(`Deleted group "${groupName}".`, "info");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+  });
+  renderReportPreview(appState);
+  renderPendingQueueInSettings();
+  renderAuditLogsInSettings();
+}
+function clearFirestoreListeners() {
+  for (const unsub of appState.unsubscribers) {
+    if (typeof unsub === "function") unsub();
+  }
+  appState.unsubscribers = [];
+}
+function initClassroomQrWidget() {
+  const initialUrl = getDefaultClassroomQrUrl();
+  const inputEl = document.getElementById("classroom-qr-url-input");
+  if (inputEl) inputEl.value = initialUrl;
+  renderClassroomQrCard(initialUrl);
+}
+function startRealtimeFirestoreListeners() {
+  clearFirestoreListeners();
+  const { db } = getFirebaseHandles();
+  if (!db) return;
+  const unsubStudents = onSnapshot(
+    query3(collection6(db, "students"), orderBy("fullName", "asc")),
+    (snap) => {
+      appState.students = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      refreshAllViews();
+    },
+    (err) => showToast(`Students sync error: ${err.message}`, "error")
+  );
+  const unsubGroups = onSnapshot(
+    query3(collection6(db, "groups"), orderBy("groupName", "asc")),
+    (snap) => {
+      appState.groups = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      refreshAllViews();
+    },
+    (err) => showToast(`Groups sync error: ${err.message}`, "error")
+  );
+  const unsubAttendance = onSnapshot(
+    query3(collection6(db, "attendance"), orderBy("createdAt", "desc"), limit2(1500)),
+    (snap) => {
+      appState.attendance = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      refreshAllViews();
+    },
+    (err) => showToast(`Attendance sync error: ${err.message}`, "error")
+  );
+  const unsubAudit = onSnapshot(
+    query3(collection6(db, "auditLogs"), orderBy("timestamp", "desc"), limit2(50)),
+    (snap) => {
+      appState.auditLogs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      refreshAllViews();
+    },
+    () => {
+    }
+  );
+  appState.unsubscribers.push(unsubStudents, unsubGroups, unsubAttendance, unsubAudit);
+}
+function switchSection(sectionKey) {
+  document.querySelectorAll(".nav-item").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.nav === sectionKey);
+  });
+  document.querySelectorAll(".view-section").forEach((sec) => {
+    sec.classList.toggle("active", sec.id === `section-${sectionKey}`);
+  });
+  const [title, subtitle] = SECTION_META[sectionKey] || ["Attendly", ""];
+  document.getElementById("page-title").textContent = title;
+  document.getElementById("page-subtitle").textContent = subtitle;
+  document.getElementById("sidebar")?.classList.remove("mobile-open");
+}
+function populateSettingsForms() {
+  const fbCfg = getActiveFirebaseConfig();
+  if (isFirebaseConfigured(fbCfg)) {
+    for (const key of ["projectId", "authDomain", "apiKey", "storageBucket", "messagingSenderId", "appId"]) {
+      const el = document.getElementById(`sfb-${key}`);
+      if (el) el.value = fbCfg[key] || "";
+      const qEl = document.getElementById(`qfb-${key}`);
+      if (qEl) qEl.value = fbCfg[key] || "";
+    }
+  }
+  const msCfg = getMsConfig();
+  document.getElementById("ms-client-id").value = msCfg.clientId || "";
+  document.getElementById("ms-tenant-id").value = msCfg.tenantId || "common";
+  document.getElementById("ms-workbook-name").value = msCfg.workbookName || "StudentAttendance.xlsx";
+  document.getElementById("ms-table-name").value = msCfg.tableName || "AttendanceTable";
+}
+function bindUiEvents() {
+  setInterval(() => {
+    const clockEl = document.getElementById("live-clock");
+    if (clockEl) clockEl.textContent = getLocalCurrentTime();
+  }, 1e3);
+  document.getElementById("btn-choose-admin")?.addEventListener("click", () => {
+    document.getElementById("role-selector-panel")?.classList.add("hidden");
+    document.getElementById("admin-login-panel")?.classList.remove("hidden");
+    document.getElementById("auth-email")?.focus();
+  });
+  document.getElementById("btn-back-to-roles")?.addEventListener("click", () => {
+    document.getElementById("admin-login-panel")?.classList.add("hidden");
+    document.getElementById("role-selector-panel")?.classList.remove("hidden");
+  });
+  document.getElementById("btn-open-quick-firebase")?.addEventListener("click", () => {
+    document.getElementById("quick-firebase-form").classList.toggle("hidden");
+  });
+  document.getElementById("quick-firebase-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    saveFirebaseConfig({
+      apiKey: document.getElementById("qfb-apiKey").value,
+      authDomain: document.getElementById("qfb-authDomain").value,
+      projectId: document.getElementById("qfb-projectId").value,
+      storageBucket: document.getElementById("qfb-storageBucket").value,
+      messagingSenderId: document.getElementById("qfb-messagingSenderId").value,
+      appId: document.getElementById("qfb-appId").value
+    });
+    showToast("Firebase configuration saved. Reloading services...", "success");
+    setTimeout(() => location.reload(), 600);
+  });
+  document.getElementById("settings-firebase-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    saveFirebaseConfig({
+      apiKey: document.getElementById("sfb-apiKey").value,
+      authDomain: document.getElementById("sfb-authDomain").value,
+      projectId: document.getElementById("sfb-projectId").value,
+      storageBucket: document.getElementById("sfb-storageBucket").value,
+      messagingSenderId: document.getElementById("sfb-messagingSenderId").value,
+      appId: document.getElementById("sfb-appId").value
+    });
+    showToast("Firebase configuration updated. Reloading...", "success");
+    setTimeout(() => location.reload(), 600);
+  });
+  document.getElementById("auth-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("auth-email").value;
+    const password = document.getElementById("auth-password").value;
+    try {
+      await loginAdmin(email, password);
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+  document.getElementById("btn-unauth-logout")?.addEventListener("click", () => logoutAdmin());
+  document.getElementById("btn-logout")?.addEventListener("click", async () => {
+    clearFirestoreListeners();
+    await logoutAdmin();
+  });
+  document.querySelectorAll(".nav-item[data-nav]").forEach((btn) => {
+    btn.addEventListener("click", () => switchSection(btn.dataset.nav));
+  });
+  document.querySelectorAll("[data-jump-nav]").forEach((btn) => {
+    btn.addEventListener("click", () => switchSection(btn.dataset.jumpNav));
+  });
+  document.getElementById("sidebar-toggle")?.addEventListener("click", () => {
+    document.getElementById("sidebar")?.classList.toggle("collapsed");
+  });
+  document.getElementById("mobile-menu-btn")?.addEventListener("click", () => {
+    document.getElementById("sidebar")?.classList.toggle("mobile-open");
+  });
+  document.getElementById("btn-update-classroom-qr")?.addEventListener("click", () => {
+    try {
+      const val = document.getElementById("classroom-qr-url-input")?.value;
+      const savedUrl = saveClassroomQrUrl(val);
+      renderClassroomQrCard(savedUrl);
+      showToast("Classroom QR link updated!", "success");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+  document.getElementById("btn-download-classroom-qr")?.addEventListener("click", () => {
+    try {
+      downloadClassroomQrPng();
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+  document.getElementById("btn-print-classroom-qr")?.addEventListener("click", () => {
+    const container = document.getElementById("classroom-qr-container");
+    const urlVal = document.getElementById("classroom-qr-url-input")?.value || getDefaultClassroomQrUrl();
+    const img = container?.querySelector("img");
+    const canvas = container?.querySelector("canvas");
+    const dataUrl = canvas ? canvas.toDataURL("image/png") : img?.src || "";
+    if (!dataUrl) {
+      showToast("QR image is not ready yet.", "error");
+      return;
+    }
+    const win = window.open("", "_blank", "width=620,height=760");
+    if (!win) return;
+    win.document.write(`
+      <html>
+        <head><title>ATTENDLY \u2014 Classroom Wall QR Poster</title></head>
+        <body style="font-family:sans-serif; text-align:center; padding:48px 24px; color:#060913;">
+          <h1 style="font-size:32px; margin-bottom:8px;">ATTENDLY</h1>
+          <p style="font-size:18px; color:#334155; margin-bottom:28px;">Scan this QR code when you enter the classroom</p>
+          <div style="display:inline-block; padding:20px; border:3px solid #060913; border-radius:20px;">
+            <img src="${dataUrl}" style="width:280px; height:280px;" />
+          </div>
+          <p style="margin-top:24px; font-size:15px; color:#475569;">1. Scan QR with your phone camera<br/>2. Enter your name (first time only)<br/>3. You will appear as Present on the teacher's dashboard</p>
+          <p style="margin-top:14px; font-size:12px; color:#94a3b8;">${urlVal}</p>
+          <script>window.onload = () => { window.print(); };<\/script>
+        </body>
+      </html>
+    `);
+    win.document.close();
+  });
+  document.querySelectorAll(".modal-close").forEach((btn) => {
+    btn.addEventListener("click", closeAllModals);
+  });
+  document.getElementById("modal-backdrop")?.addEventListener("click", (e) => {
+    if (e.target.id === "modal-backdrop") closeAllModals();
+  });
+  document.getElementById("btn-open-add-student")?.addEventListener("click", () => {
+    if (!appState.groups.length) {
+      showToast("Create at least one Learning Group first before registering students.", "warn");
+      switchSection("groups");
+      return;
+    }
+    document.getElementById("student-modal-title").textContent = "Register New Student";
+    document.getElementById("stu-doc-id").value = "";
+    const idInput = document.getElementById("stu-id");
+    idInput.readOnly = false;
+    const nextNum = String(appState.students.length + 1).padStart(3, "0");
+    idInput.value = `STU-${(/* @__PURE__ */ new Date()).getFullYear()}-${nextNum}`;
+    document.getElementById("stu-fullname").value = "";
+    document.getElementById("stu-phone").value = "";
+    document.getElementById("stu-photo").value = "";
+    openModal("modal-student-form");
+  });
+  document.getElementById("student-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const submitBtn = document.getElementById("stu-submit-btn");
+    submitBtn.disabled = true;
+    const docId = document.getElementById("stu-doc-id").value;
+    const studentId = document.getElementById("stu-id").value;
+    const fullName = document.getElementById("stu-fullname").value;
+    const phone = document.getElementById("stu-phone").value;
+    const groupName = document.getElementById("stu-group").value;
+    const photoFile = document.getElementById("stu-photo").files?.[0] || null;
+    const guardianConsent = document.getElementById("stu-consent").checked;
+    try {
+      if (!docId) {
+        const created = await registerNewStudent({
+          studentId,
+          fullName,
+          phone,
+          groupName,
+          photoFile,
+          guardianConsent,
+          existingStudents: appState.students,
+          adminEmail: appState.user?.email
+        });
+        closeAllModals();
+        showToast(`Registered ${created.fullName} (${created.studentId})!`, "success");
+        appState.activeQrStudent = created;
+        renderStudentQrCard(created);
+        openModal("modal-qr-card");
+      } else {
+        const existing = appState.students.find((s) => s.id === docId);
+        await updateExistingStudent({
+          docId,
+          studentId,
+          fullName,
+          phone,
+          groupName,
+          photoFile,
+          currentPhotoURL: existing?.photoURL,
+          currentPhotoPath: existing?.photoPath,
+          adminEmail: appState.user?.email
+        });
+        closeAllModals();
+        showToast(`Updated ${fullName}.`, "success");
+      }
+    } catch (err) {
+      showToast(err.message, "error");
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+  document.getElementById("student-search")?.addEventListener("input", () => refreshAllViews());
+  document.getElementById("student-group-filter")?.addEventListener("change", () => refreshAllViews());
+  document.getElementById("btn-qr-download")?.addEventListener("click", () => {
+    if (!appState.activeQrStudent) return;
+    try {
+      downloadQrPng(appState.activeQrStudent);
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+  document.getElementById("btn-qr-print")?.addEventListener("click", () => window.print());
+  document.getElementById("btn-qr-regenerate")?.addEventListener("click", async () => {
+    if (!appState.activeQrStudent) return;
+    if (!confirm("Regenerate QR token? The previous printed QR card will no longer scan.")) return;
+    try {
+      const updated = await regenerateStudentQrToken(
+        appState.activeQrStudent,
+        appState.user?.email
+      );
+      appState.activeQrStudent = updated;
+      renderStudentQrCard(updated);
+      showToast("QR token regenerated.", "success");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+  document.getElementById("kelgan-search")?.addEventListener("input", () => refreshAllViews());
+  document.getElementById("kelgan-group-filter")?.addEventListener("change", () => refreshAllViews());
+  document.getElementById("kelgan-date-filter")?.addEventListener("change", () => refreshAllViews());
+  document.getElementById("btn-export-kelgan-today")?.addEventListener("click", () => {
+    const targetDate = document.getElementById("kelgan-date-filter")?.value || getLocalTodayDate();
+    const rows = appState.attendance.filter((a) => a.date === targetDate);
+    try {
+      exportRowsToXlsx(rows, `Kelgan_Oquvchilar_${targetDate}`);
+      showToast(`Exported ${rows.length} records for ${targetDate}.`, "success");
+    } catch (err) {
+      showToast(err.message, "warn");
+    }
+  });
+  document.getElementById("history-search")?.addEventListener("input", () => refreshAllViews());
+  document.getElementById("history-group-filter")?.addEventListener("change", () => refreshAllViews());
+  document.getElementById("history-date-filter")?.addEventListener("change", () => refreshAllViews());
+  document.getElementById("history-month-filter")?.addEventListener("change", () => refreshAllViews());
+  document.getElementById("btn-history-clear-filters")?.addEventListener("click", () => {
+    document.getElementById("history-search").value = "";
+    document.getElementById("history-group-filter").value = "";
+    document.getElementById("history-date-filter").value = "";
+    document.getElementById("history-month-filter").value = "";
+    refreshAllViews();
+  });
+  document.getElementById("btn-toggle-absentees")?.addEventListener("click", () => {
+    document.getElementById("absent-students-panel")?.classList.toggle("hidden");
+  });
+  document.getElementById("btn-close-absentees")?.addEventListener("click", () => {
+    document.getElementById("absent-students-panel")?.classList.add("hidden");
+  });
+  document.getElementById("edit-attendance-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const recordId = document.getElementById("edit-att-record-id").value;
+    const record = appState.attendance.find((a) => a.recordId === recordId);
+    if (!record) return;
+    try {
+      await saveAttendanceCorrection({
+        record,
+        newStatus: document.getElementById("edit-att-status").value,
+        newTime: document.getElementById("edit-att-time").value,
+        reason: document.getElementById("edit-att-reason").value,
+        adminEmail: appState.user?.email,
+        onExcelSyncRequested: (updatedRec) => syncRecordToOneDrive(updatedRec)
+      });
+      closeAllModals();
+      showToast("Attendance record updated and logged in audit trail.", "success");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+  document.getElementById("create-group-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nameInput = document.getElementById("group-name-input");
+    const teacherInput = document.getElementById("group-teacher-input");
+    try {
+      await createGroup({
+        groupName: nameInput.value,
+        teacher: teacherInput.value,
+        adminEmail: appState.user?.email
+      });
+      nameInput.value = "";
+      teacherInput.value = "";
+      showToast("Learning group created.", "success");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+  document.getElementById("rename-group-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await renameGroupAndSyncStudents({
+        docId: document.getElementById("mg-group-id").value,
+        oldName: document.getElementById("mg-old-name").value,
+        newName: document.getElementById("mg-new-name").value,
+        teacher: document.getElementById("mg-teacher").value,
+        students: appState.students,
+        adminEmail: appState.user?.email
+      });
+      closeAllModals();
+      showToast("Group updated.", "success");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+  document.getElementById("rep-type")?.addEventListener("change", () => {
+    applyReportPresetDefaults();
+    renderReportPreview(appState);
+  });
+  document.getElementById("btn-preview-report")?.addEventListener("click", () => {
+    renderReportPreview(appState);
+  });
+  document.getElementById("btn-download-report")?.addEventListener("click", () => {
+    const rows = getFilteredReportRows(appState);
+    const typeLabel = document.getElementById("rep-type")?.value || "Report";
+    try {
+      exportRowsToXlsx(rows, `Attendly_${typeLabel}`);
+      showToast(`Downloaded Excel report (${rows.length} rows).`, "success");
+    } catch (err) {
+      showToast(err.message, "warn");
+    }
+  });
+  document.getElementById("ms-config-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    await saveMsConfig({
+      clientId: document.getElementById("ms-client-id").value,
+      tenantId: document.getElementById("ms-tenant-id").value,
+      workbookName: document.getElementById("ms-workbook-name").value,
+      tableName: document.getElementById("ms-table-name").value
+    });
+    updateTopbarStatusChips();
+    showToast("Microsoft Entra ID settings saved.", "success");
+  });
+  document.getElementById("btn-ms-signin")?.addEventListener("click", async () => {
+    try {
+      const account = await signInMicrosoftAccount();
+      updateTopbarStatusChips();
+      showToast(`Connected Microsoft account: ${account.username}`, "success");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+  document.getElementById("btn-ms-signout")?.addEventListener("click", async () => {
+    await signOutMicrosoftAccount();
+    updateTopbarStatusChips();
+    showToast("Disconnected Microsoft account.", "info");
+  });
+  document.getElementById("btn-ms-verify-workbook")?.addEventListener("click", async () => {
+    try {
+      const res = await verifyOrInitializeWorkbook();
+      showToast(
+        res.created ? `Created '${res.workbookName}' with table '${res.tableName}' in OneDrive!` : `Verified '${res.workbookName}' and table '${res.tableName}' in OneDrive!`,
+        "success"
+      );
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+  const handleRetryAllPending = async () => {
+    const pending = appState.attendance.filter((a) => !a.excelSynced);
+    if (!pending.length) {
+      showToast("No pending attendance records in queue.", "info");
+      return;
+    }
+    showToast(`Synchronizing ${pending.length} pending record(s)...`, "info");
+    try {
+      const result = await retryPendingQueue(pending);
+      if (result.synced > 0) {
+        showToast(`Synchronized ${result.synced} record(s) to OneDrive Excel.`, "success");
+      }
+      if (result.failed > 0) {
+        showToast(`${result.failed} record(s) failed: ${result.lastError}`, "error");
+      }
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  };
+  document.getElementById("btn-ms-retry-all")?.addEventListener("click", handleRetryAllPending);
+  document.getElementById("btn-dash-sync-retry")?.addEventListener("click", handleRetryAllPending);
+}
+async function bootstrapApplication() {
+  bindUiEvents();
+  populateSettingsForms();
+  applyReportPresetDefaults();
+  const fbResult = await initFirebaseServices();
+  if (!fbResult.ready) {
+    document.getElementById("auth-firebase-alert")?.classList.remove("hidden");
+    updateTopbarStatusChips();
+    return;
+  }
+  await initMsalClient();
+  updateTopbarStatusChips();
+  subscribeAuthState(async (user) => {
+    const authView = document.getElementById("auth-view");
+    const appShell = document.getElementById("app-shell");
+    const unauthPanel = document.getElementById("unauthorized-panel");
+    if (!user) {
+      appState.user = null;
+      appState.isAdmin = false;
+      clearFirestoreListeners();
+      appShell.classList.add("hidden");
+      authView.classList.remove("hidden");
+      unauthPanel.classList.add("hidden");
+      updateTopbarStatusChips();
+      return;
+    }
+    appState.user = user;
+    const { isAdmin } = await checkAdminAuthorization(user);
+    if (!isAdmin) {
+      appState.isAdmin = false;
+      appShell.classList.add("hidden");
+      authView.classList.remove("hidden");
+      document.getElementById("role-selector-panel")?.classList.add("hidden");
+      document.getElementById("admin-login-panel")?.classList.remove("hidden");
+      unauthPanel.classList.remove("hidden");
+      document.getElementById("unauth-email").textContent = user.email;
+      updateTopbarStatusChips();
+      return;
+    }
+    appState.isAdmin = true;
+    unauthPanel.classList.add("hidden");
+    authView.classList.add("hidden");
+    appShell.classList.remove("hidden");
+    const email = user.email || "admin@attendly.uz";
+    document.getElementById("sidebar-admin-email").textContent = email;
+    document.getElementById("sidebar-admin-initials").textContent = email.slice(0, 2).toUpperCase();
+    initClassroomQrWidget();
+    startRealtimeFirestoreListeners();
+  });
+}
+document.addEventListener("DOMContentLoaded", bootstrapApplication);
+
+</script>
+</head>
+<body>
+  <div class="ambient-glow ambient-glow-1" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow-2" aria-hidden="true"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- =========================================================
+       ROLE GATE & SINGLE-ADMIN AUTHENTICATION VIEW
+       ========================================================= -->
+  <section id="auth-view" class="auth-screen">
+    <div class="auth-card glass-panel" style="max-width:490px;">
+      <div class="auth-brand">
+        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230ea5e9%22/%3E%3Cpath%20d%3D%22M18%2034l10%2010%2018-22%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E" alt="Attendly Logo" class="brand-logo-lg" />
+        <div>
+          <span class="eyebrow">SMART ATTENDANCE SYSTEM</span>
+          <h1 class="auth-title">ATTENDLY</h1>
+        </div>
+      </div>
+      <p class="auth-subtitle">
+        Choose how you want to enter the system. Students check in via QR scan; the Administrator manages students, QR badges, and reports.
+      </p>
+
+      <div id="auth-firebase-alert" class="inline-banner banner-warn hidden">
+        <strong>Firebase Configuration Required:</strong> Add your 6 Firebase keys in <code>src/js/firebase.js</code> or configure them below.
+        <button type="button" id="btn-open-quick-firebase" class="btn btn-sm btn-secondary" style="margin-top:0.5rem;">Configure Firebase Keys</button>
+      </div>
+
+      <!-- Step 1: Role Selection ("Enter as Admin" or "Enter as Student") -->
+      <div id="role-selector-panel" style="display:grid; gap:0.85rem; margin-top:0.5rem;">
+        <a href="./student.html" class="glass-panel" style="display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.1rem 1.2rem; text-decoration:none; color:var(--text-primary); border:1px solid rgba(6,182,212,0.38); background:rgba(6,182,212,0.08); border-radius:14px; transition:transform 0.18s ease;">
+          <div style="display:flex; align-items:center; gap:0.9rem;">
+            <div style="width:44px; height:44px; border-radius:12px; background:rgba(6,182,212,0.18); color:var(--accent-cyan); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+            </div>
+            <div>
+              <strong style="display:block; font-size:1.05rem;">Enter as Student</strong>
+              <span class="muted" style="font-size:0.83rem;">Scan your QR code to mark arrival in the Came Students list</span>
+            </div>
+          </div>
+          <span class="badge badge-cyan">Scan QR →</span>
+        </a>
+
+        <button type="button" id="btn-choose-admin" class="glass-panel" style="display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.1rem 1.2rem; text-align:left; color:var(--text-primary); border:1px solid rgba(59,130,246,0.38); background:rgba(59,130,246,0.08); border-radius:14px; cursor:pointer; width:100%;">
+          <div style="display:flex; align-items:center; gap:0.9rem;">
+            <div style="width:44px; height:44px; border-radius:12px; background:rgba(59,130,246,0.18); color:var(--accent-blue); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div>
+              <strong style="display:block; font-size:1.05rem;">Enter as Admin</strong>
+              <span class="muted" style="font-size:0.83rem;">Manage students, groups, QR badges, came students &amp; Excel</span>
+            </div>
+          </div>
+          <span class="badge badge-neutral">Sign In →</span>
+        </button>
+      </div>
+
+      <!-- Step 2: Single Admin Sign-In Form (No Registration Allowed) -->
+      <div id="admin-login-panel" class="hidden" style="margin-top:0.5rem;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; padding-bottom:0.75rem; border-bottom:1px solid var(--border-subtle);">
+          <span class="badge badge-cyan">Single Administrator Access</span>
+          <button type="button" id="btn-back-to-roles" class="btn btn-sm btn-ghost">← Switch Role</button>
+        </div>
+
+        <form id="auth-form" class="form-stack">
+          <div class="form-group">
+            <label for="auth-email">Admin Email</label>
+            <input type="email" id="auth-email" required placeholder="admin@learningcentre.uz" autocomplete="email" />
+          </div>
+
+          <div class="form-group">
+            <label for="auth-password">Admin Password</label>
+            <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
+          </div>
+
+          <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-block">
+            <span>Sign In as Admin</span>
+          </button>
+        </form>
+      </div>
+
+      <div id="unauthorized-panel" class="inline-banner banner-danger hidden" style="margin-top:1rem;">
+        <p><strong>Access Restricted:</strong> Your account (<span id="unauth-email"></span>) is not authorized as the system administrator.</p>
+        <div class="btn-row" style="margin-top:0.65rem;">
+          <button type="button" id="btn-unauth-logout" class="btn btn-sm btn-ghost">Sign Out</button>
+        </div>
+      </div>
+
+      <!-- Quick Firebase Config Drawer inside Auth View -->
+      <form id="quick-firebase-form" class="form-stack hidden" style="margin-top:1.25rem; padding-top:1.25rem; border-top:1px solid var(--border-subtle);">
+        <h3 class="section-mini-title">Firebase Web App Credentials</h3>
+        <div class="form-group">
+          <label for="qfb-apiKey">API Key</label>
+          <input type="text" id="qfb-apiKey" placeholder="AIzaSy..." required />
+        </div>
+        <div class="form-group">
+          <label for="qfb-authDomain">Auth Domain</label>
+          <input type="text" id="qfb-authDomain" placeholder="your-project.firebaseapp.com" required />
+        </div>
+        <div class="form-group">
+          <label for="qfb-projectId">Project ID</label>
+          <input type="text" id="qfb-projectId" placeholder="your-project-id" required />
+        </div>
+        <div class="form-group">
+          <label for="qfb-storageBucket">Storage Bucket</label>
+          <input type="text" id="qfb-storageBucket" placeholder="your-project.firebasestorage.app" required />
+        </div>
+        <div class="form-group">
+          <label for="qfb-messagingSenderId">Messaging Sender ID</label>
+          <input type="text" id="qfb-messagingSenderId" placeholder="123456789012" required />
+        </div>
+        <div class="form-group">
+          <label for="qfb-appId">App ID</label>
+          <input type="text" id="qfb-appId" placeholder="1:123456789012:web:abcdef" required />
+        </div>
+        <button type="submit" class="btn btn-cyan btn-block">Save &amp; Initialize Firebase</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MAIN SAAS APPLICATION SHELL
+       ========================================================= -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Collapsible Desktop Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <div class="brand-cluster">
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230ea5e9%22/%3E%3Cpath%20d%3D%22M18%2034l10%2010%2018-22%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E" alt="Attendly" class="brand-logo" />
+          <div class="brand-text">
+            <span class="brand-name">ATTENDLY</span>
+            <span class="brand-tag">Smart Attendance</span>
+          </div>
+        </div>
+        <button type="button" id="sidebar-toggle" class="icon-btn" title="Collapse sidebar" aria-label="Toggle sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-nav="dashboard">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="students">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Students</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="kelgan">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span>Kelgan o‘quvchilar</span>
+          <span id="nav-kelgan-badge" class="nav-pill">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="history">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Attendance History</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="groups">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>Groups</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="reports">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Excel Reports</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="settings">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-card">
+          <div class="admin-avatar" id="sidebar-admin-initials">AD</div>
+          <div class="admin-meta">
+            <strong id="sidebar-admin-email">admin@attendly.uz</strong>
+            <span>Verified Administrator</span>
+          </div>
+        </div>
+        <button type="button" id="btn-logout" class="btn btn-ghost btn-block btn-sm">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-workspace">
+      <!-- Top Status Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobile-menu-btn" class="icon-btn mobile-only" aria-label="Open menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h2 id="page-title" class="page-title">Dashboard</h2>
+            <p id="page-subtitle" class="page-subtitle">Real-time learning centre overview</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <a href="./student.html" target="_blank" rel="noopener" class="btn btn-sm btn-cyan" title="Open Student QR Check-In Portal">
+            Student Check-In Portal ↗
+          </a>
+          <div id="status-firebase" class="status-chip chip-neutral" title="Cloud Firestore Connection">
+            <span class="status-dot"></span>
+            <span id="status-firebase-text">Firebase: Connecting...</span>
+          </div>
+          <div id="status-excel" class="status-chip chip-warn" title="Microsoft OneDrive Excel Live Sync">
+            <span class="status-dot"></span>
+            <span id="status-excel-text">Excel Sync: Standby</span>
+          </div>
+          <div class="live-clock font-mono" id="live-clock">--:--:--</div>
+        </div>
+      </header>
+
+      <!-- =====================================================
+           SECTION 1: DASHBOARD
+           ===================================================== -->
+      <main id="section-dashboard" class="view-section active">
+        <div class="kpi-grid">
+          <article class="kpi-card glass-panel">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Registered Students</span>
+              <span class="kpi-icon icon-blue">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="dash-total-students">0</div>
+            <div class="kpi-foot">Active profiles in Firestore</div>
+          </article>
+
+          <article class="kpi-card glass-panel">
+            <div class="kpi-top">
+              <span class="kpi-label">Present Today</span>
+              <span class="kpi-icon icon-emerald">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </div>
+            <div class="kpi-value text-emerald" id="dash-present-today">0</div>
+            <div class="kpi-foot" id="dash-today-date">Today</div>
+          </article>
+
+          <article class="kpi-card glass-panel">
+            <div class="kpi-top">
+              <span class="kpi-label">Absent Today</span>
+              <span class="kpi-icon icon-rose">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              </span>
+            </div>
+            <div class="kpi-value text-rose" id="dash-absent-today">0</div>
+            <div class="kpi-foot">Unchecked registered students</div>
+          </article>
+
+          <article class="kpi-card glass-panel">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Learning Groups</span>
+              <span class="kpi-icon icon-cyan">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="dash-total-groups">0</div>
+            <div class="kpi-foot">Active classes &amp; cohorts</div>
+          </article>
+
+          <article class="kpi-card glass-panel">
+            <div class="kpi-top">
+              <span class="kpi-label">Attendance Percentage</span>
+              <span class="kpi-icon icon-blue">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              </span>
+            </div>
+            <div class="kpi-value text-cyan" id="dash-attendance-rate">0%</div>
+            <div class="kpi-foot">Today's check-in ratio</div>
+          </article>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+          <article class="glass-panel card-pad">
+            <div class="card-header">
+              <div>
+                <h3>Weekly Attendance Statistics</h3>
+                <p class="muted">Last 7 days verified check-ins from Firestore</p>
+              </div>
+              <span class="badge badge-blue">7 Days</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="chart-weekly"></canvas>
+            </div>
+          </article>
+
+          <article class="glass-panel card-pad">
+            <div class="card-header">
+              <div>
+                <h3>Daily Overview</h3>
+                <p class="muted">Present vs. Absent breakdown today</p>
+              </div>
+              <span class="badge badge-emerald">Live</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="chart-daily"></canvas>
+            </div>
+          </article>
+
+          <article class="glass-panel card-pad span-2">
+            <div class="card-header">
+              <div>
+                <h3>Monthly Attendance Trends</h3>
+                <p class="muted">30-day check-in trajectory across all learning groups</p>
+              </div>
+              <span class="badge badge-cyan">30 Days</span>
+            </div>
+            <div class="chart-box chart-box-wide">
+              <canvas id="chart-monthly"></canvas>
+            </div>
+          </article>
+        </div>
+
+        <!-- 1 Classroom Wall QR Code + Live Came / Didn't Come Control -->
+        <div class="split-2" style="margin-bottom:1.25rem;">
+          <!-- Single Classroom QR Code Card -->
+          <article class="glass-panel card-pad">
+            <div class="card-header">
+              <div>
+                <span class="badge badge-cyan" style="margin-bottom:0.35rem;">1 QR Code for Entire Classroom</span>
+                <h3>Classroom Wall QR Code</h3>
+                <p class="muted">Print or display this single QR code in the classroom. Every student scans it to appear in <strong>Came Students</strong>.</p>
+              </div>
+              <div class="btn-row">
+                <button type="button" id="btn-download-classroom-qr" class="btn btn-sm btn-secondary">Download PNG</button>
+                <button type="button" id="btn-print-classroom-qr" class="btn btn-sm btn-primary">Print Poster</button>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:1.35rem; margin-top:0.5rem;">
+              <div id="classroom-qr-container" style="background:#ffffff; padding:12px; border-radius:14px; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(0,0,0,0.35);"></div>
+              <div style="flex:1; min-width:220px;">
+                <label for="classroom-qr-url-input" style="display:block; font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.35rem;">Classroom Check-In Link Encoded in QR:</label>
+                <div class="form-row-inline" style="margin-bottom:0.65rem;">
+                  <input type="url" id="classroom-qr-url-input" class="input-control font-mono" style="font-size:0.8rem;" placeholder="https://davomat-3f0bf.web.app/student.html?room=CLASSROOM-1" />
+                  <button type="button" id="btn-update-classroom-qr" class="btn btn-sm btn-cyan">Update QR</button>
+                </div>
+                <p class="muted" style="font-size:0.82rem; line-height:1.45;">
+                  1. Print this QR code and put it on the classroom wall.<br/>
+                  2. Students scan it with their phone, register their name once on <code>student.html</code>, and immediately appear on the right.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Who Didn't Come Today (Admin Quick Control) -->
+          <article class="glass-panel card-pad">
+            <div class="card-header">
+              <div>
+                <h3>Didn't Come Today (<span id="dash-absent-list-count" class="text-rose">0</span>)</h3>
+                <p class="muted">Registered students who haven't scanned the classroom QR yet</p>
+              </div>
+              <button type="button" class="btn btn-sm btn-ghost" data-jump-nav="history">Full History →</button>
+            </div>
+            <div id="dash-absent-students-list" class="feed-list">
+              <div class="empty-state">All registered students have arrived today.</div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Bottom Came Students & Audit Activity -->
+        <div class="split-2">
+          <article class="glass-panel card-pad">
+            <div class="card-header">
+              <div>
+                <h3>Came Students Today (<span id="dash-came-list-count" class="text-emerald">0</span>)</h3>
+                <p class="muted">Live arrivals from the classroom QR scan — Admin can adjust status</p>
+              </div>
+              <button type="button" class="btn btn-sm btn-ghost" data-jump-nav="kelgan">View All →</button>
+            </div>
+            <div id="dash-latest-arrivals" class="feed-list">
+              <div class="empty-state">No arrivals recorded today yet.</div>
+            </div>
+          </article>
+
+          <article class="glass-panel card-pad">
+            <div class="card-header">
+              <div>
+                <h3>Recent System &amp; Audit Activity</h3>
+                <p class="muted">Real-time database &amp; Excel synchronization events</p>
+              </div>
+              <button type="button" id="btn-dash-sync-retry" class="btn btn-sm btn-secondary">Retry Pending Excel (<span id="dash-pending-count">0</span>)</button>
+            </div>
+            <div id="dash-recent-activity" class="feed-list">
+              <div class="empty-state">Awaiting live system activity.</div>
+            </div>
+          </article>
+        </div>
+      </main>
+
+      <!-- =====================================================
+           SECTION 2: STUDENTS MANAGEMENT
+           ===================================================== -->
+      <main id="section-students" class="view-section">
+        <div class="toolbar glass-panel">
+          <div class="toolbar-filters">
+            <input type="search" id="student-search" class="input-control" placeholder="Search by name, ID, or phone..." />
+            <select id="student-group-filter" class="input-control">
+              <option value="">All Learning Groups</option>
+            </select>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="btn-open-add-student" class="btn btn-primary">
+              + Register Student
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-panel table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Student ID</th>
+                <th>Learning Group</th>
+                <th>Phone Number</th>
+                <th>Registered</th>
+                <th>QR Code</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="students-tbody">
+              <tr><td colspan="7" class="empty-cell">Loading students from Firestore...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+
+      <!-- =====================================================
+           SECTION 4: KELGAN O‘QUVCHILAR (Live Arrivals Monitor)
+           ===================================================== -->
+      <main id="section-kelgan" class="view-section">
+        <div class="toolbar glass-panel">
+          <div class="toolbar-filters">
+            <input type="search" id="kelgan-search" class="input-control" placeholder="Search arrived student or ID..." />
+            <select id="kelgan-group-filter" class="input-control">
+              <option value="">All Groups</option>
+            </select>
+            <input type="date" id="kelgan-date-filter" class="input-control" />
+          </div>
+
+          <div class="toolbar-actions">
+            <div class="count-pill">
+              <span>Daily Count:</span>
+              <strong id="kelgan-daily-count">0</strong>
+            </div>
+            <button type="button" id="btn-export-kelgan-today" class="btn btn-emerald">
+              Export Today's Attendance (.xlsx)
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-panel table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Photo</th>
+                <th>Student Name</th>
+                <th>Student ID</th>
+                <th>Group</th>
+                <th>Arrival Date</th>
+                <th>Arrival Time</th>
+                <th>Status</th>
+                <th>Excel Sync</th>
+              </tr>
+            </thead>
+            <tbody id="kelgan-tbody">
+              <tr><td colspan="8" class="empty-cell">No student check-ins for selected date.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+
+      <!-- =====================================================
+           SECTION 5: ATTENDANCE HISTORY & ABSENT TRACKING
+           ===================================================== -->
+      <main id="section-history" class="view-section">
+        <div class="toolbar glass-panel">
+          <div class="toolbar-filters">
+            <input type="search" id="history-search" class="input-control" placeholder="Search student name or ID..." />
+            <select id="history-group-filter" class="input-control">
+              <option value="">All Groups</option>
+            </select>
+            <input type="date" id="history-date-filter" class="input-control" title="Filter by specific date" />
+            <input type="month" id="history-month-filter" class="input-control" title="Or filter by month" />
+            <button type="button" id="btn-history-clear-filters" class="btn btn-ghost btn-sm">Reset</button>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="btn-toggle-absentees" class="btn btn-secondary">
+              Show Absent Students (<span id="history-absent-count">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- Absent Students Panel (Collapsible) -->
+        <div id="absent-students-panel" class="glass-panel card-pad hidden" style="margin-bottom:1.25rem;">
+          <div class="card-header">
+            <div>
+              <h3>Absent Students on <span id="absent-target-date" class="font-mono"></span></h3>
+              <p class="muted">Registered students without a check-in record for the selected date</p>
+            </div>
+            <button type="button" id="btn-close-absentees" class="btn btn-ghost btn-sm">Close</button>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Student ID</th>
+                  <th>Group</th>
+                  <th>Phone</th>
+                  <th class="text-right">Quick Action</th>
+                </tr>
+              </thead>
+              <tbody id="absent-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-panel table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Student</th>
+                <th>Student ID</th>
+                <th>Group</th>
+                <th>Arrival Time</th>
+                <th>Status</th>
+                <th>Excel Sync</th>
+                <th class="text-right">Audit / Edit</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <tr><td colspan="8" class="empty-cell">Loading attendance history...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+
+      <!-- =====================================================
+           SECTION 6: GROUPS MANAGEMENT
+           ===================================================== -->
+      <main id="section-groups" class="view-section">
+        <div class="split-1-2">
+          <article class="glass-panel card-pad">
+            <h3>Create Learning Group</h3>
+            <p class="muted" style="margin-bottom:1rem;">Organize students into classes, levels, or teacher cohorts.</p>
+            <form id="create-group-form" class="form-stack">
+              <div class="form-group">
+                <label for="group-name-input">Group Name</label>
+                <input type="text" id="group-name-input" required placeholder="e.g. IELTS Intensive A1" />
+              </div>
+              <div class="form-group">
+                <label for="group-teacher-input">Assigned Teacher</label>
+                <input type="text" id="group-teacher-input" placeholder="e.g. Ms. Nilufar Rakhimova" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">+ Create Group</button>
+            </form>
+          </article>
+
+          <article class="glass-panel card-pad">
+            <div class="card-header">
+              <div>
+                <h3>Active Learning Groups</h3>
+                <p class="muted">Manage cohorts, rename groups, and assign students</p>
+              </div>
+            </div>
+            <div id="groups-grid" class="groups-cards-grid">
+              <div class="empty-state">No learning groups created yet.</div>
+            </div>
+          </article>
+        </div>
+      </main>
+
+      <!-- =====================================================
+           SECTION 7: EXCEL REPORTS (.XLSX GENERATOR)
+           ===================================================== -->
+      <main id="section-reports" class="view-section">
+        <div class="glass-panel card-pad" style="margin-bottom:1.25rem;">
+          <div class="card-header">
+            <div>
+              <h3>Generate Formatted Excel (.xlsx) Reports</h3>
+              <p class="muted">Export clean spreadsheets powered by SheetJS with custom date ranges and group filters.</p>
+            </div>
+          </div>
+
+          <div class="report-filters-grid">
+            <div class="form-group">
+              <label for="rep-type">Report Type</label>
+              <select id="rep-type" class="input-control">
+                <option value="daily">Daily Attendance Report</option>
+                <option value="weekly">Weekly Attendance Report (7 Days)</option>
+                <option value="monthly">Monthly Attendance Report</option>
+                <option value="group">Individual Group Attendance</option>
+                <option value="student">Individual Student Attendance</option>
+                <option value="complete">Complete Attendance History</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="rep-start-date">Start Date</label>
+              <input type="date" id="rep-start-date" class="input-control" />
+            </div>
+
+            <div class="form-group">
+              <label for="rep-end-date">End Date</label>
+              <input type="date" id="rep-end-date" class="input-control" />
+            </div>
+
+            <div class="form-group">
+              <label for="rep-group">Filter by Group</label>
+              <select id="rep-group" class="input-control">
+                <option value="">All Groups</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="rep-student">Filter by Student (Optional)</label>
+              <select id="rep-student" class="input-control">
+                <option value="">All Students</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top:1.1rem;">
+            <button type="button" id="btn-preview-report" class="btn btn-secondary">Preview Matching Rows</button>
+            <button type="button" id="btn-download-report" class="btn btn-primary">Download .XLSX Spreadsheet</button>
+          </div>
+        </div>
+
+        <div class="glass-panel table-container">
+          <div class="card-header" style="padding:1rem 1.25rem 0;">
+            <div>
+              <h3>Report Preview (<span id="rep-preview-count">0</span> records)</h3>
+            </div>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Record ID</th>
+                <th>Student ID</th>
+                <th>Full Name</th>
+                <th>Group</th>
+                <th>Date</th>
+                <th>Arrival Time</th>
+                <th>Attendance Status</th>
+              </tr>
+            </thead>
+            <tbody id="rep-preview-tbody">
+              <tr><td colspan="7" class="empty-cell">Select filters above to preview and download Excel report.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+
+      <!-- =====================================================
+           SECTION 8: SETTINGS (Firebase, OneDrive Graph & Audit Logs)
+           ===================================================== -->
+      <main id="section-settings" class="view-section">
+        <div class="split-2">
+          <!-- Microsoft OneDrive + Excel Live Sync Config -->
+          <article class="glass-panel card-pad">
+            <div class="card-header">
+              <div>
+                <h3>Microsoft OneDrive + Excel Live Sync</h3>
+                <p class="muted">Connect Microsoft Entra ID (MSAL) to sync <code>StudentAttendance.xlsx</code> → <code>AttendanceTable</code></p>
+              </div>
+              <span id="ms-connection-badge" class="badge badge-warn">Not Connected</span>
+            </div>
+
+            <form id="ms-config-form" class="form-stack">
+              <div class="form-group">
+                <label for="ms-client-id">Microsoft Entra Application (Client) ID</label>
+                <input type="text" id="ms-client-id" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required />
+              </div>
+
+              <div class="form-group">
+                <label for="ms-tenant-id">Directory (Tenant) ID (or <code>common</code>)</label>
+                <input type="text" id="ms-tenant-id" placeholder="common" value="common" required />
+              </div>
+
+              <div class="row-2">
+                <div class="form-group">
+                  <label for="ms-workbook-name">OneDrive Workbook Name</label>
+                  <input type="text" id="ms-workbook-name" value="StudentAttendance.xlsx" required />
+                </div>
+                <div class="form-group">
+                  <label for="ms-table-name">Excel Table Name</label>
+                  <input type="text" id="ms-table-name" value="AttendanceTable" required />
+                </div>
+              </div>
+
+              <div class="btn-row">
+                <button type="submit" class="btn btn-secondary">Save Entra Settings</button>
+                <button type="button" id="btn-ms-signin" class="btn btn-primary">Connect Microsoft Account</button>
+                <button type="button" id="btn-ms-signout" class="btn btn-ghost hidden">Disconnect</button>
+              </div>
+            </form>
+
+            <div class="divider"></div>
+
+            <div class="sync-queue-box">
+              <div class="card-header">
+                <div>
+                  <h4>Workbook &amp; Pending Sync Queue</h4>
+                  <p class="muted">Pending unsynced rows: <strong id="settings-pending-count">0</strong></p>
+                </div>
+                <div class="btn-row">
+                  <button type="button" id="btn-ms-verify-workbook" class="btn btn-sm btn-cyan">Verify / Init Workbook</button>
+                  <button type="button" id="btn-ms-retry-all" class="btn btn-sm btn-emerald">Retry Pending Queue</button>
+                </div>
+              </div>
+              <div id="pending-sync-list" class="feed-list" style="max-height:220px;">
+                <div class="empty-state">All attendance records are synchronized.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Firebase Configuration & Audit Log -->
+          <div class="stack-col">
+            <article class="glass-panel card-pad">
+              <div class="card-header">
+                <div>
+                  <h3>Firebase Connection</h3>
+                  <p class="muted">Active project credentials &amp; security status</p>
+                </div>
+                <span id="settings-fb-badge" class="badge badge-emerald">Connected</span>
+              </div>
+
+              <form id="settings-firebase-form" class="form-stack">
+                <div class="row-2">
+                  <div class="form-group">
+                    <label for="sfb-projectId">Project ID</label>
+                    <input type="text" id="sfb-projectId" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="sfb-authDomain">Auth Domain</label>
+                    <input type="text" id="sfb-authDomain" required />
+                  </div>
+                </div>
+                <div class="row-2">
+                  <div class="form-group">
+                    <label for="sfb-apiKey">API Key</label>
+                    <input type="text" id="sfb-apiKey" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="sfb-storageBucket">Storage Bucket</label>
+                    <input type="text" id="sfb-storageBucket" required />
+                  </div>
+                </div>
+                <div class="row-2">
+                  <div class="form-group">
+                    <label for="sfb-messagingSenderId">Messaging Sender ID</label>
+                    <input type="text" id="sfb-messagingSenderId" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="sfb-appId">App ID</label>
+                    <input type="text" id="sfb-appId" required />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-secondary">Update Firebase Config</button>
+              </form>
+            </article>
+
+            <article class="glass-panel card-pad">
+              <div class="card-header">
+                <div>
+                  <h3>Administrator Audit Trail</h3>
+                  <p class="muted">Immutable log of attendance corrections &amp; record changes</p>
+                </div>
+              </div>
+              <div id="audit-logs-list" class="feed-list" style="max-height:240px;">
+                <div class="empty-state">No audit logs recorded yet.</div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODALS (Student Form, QR Card, Student Profile, Edit Attendance, Assign Group)
+       ========================================================= -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <!-- Modal: Register / Edit Student -->
+    <div id="modal-student-form" class="modal-box glass-panel hidden">
+      <div class="modal-header">
+        <h3 id="student-modal-title">Register New Student</h3>
+        <button type="button" class="icon-btn modal-close" aria-label="Close">✕</button>
+      </div>
+      <form id="student-form" class="form-stack">
+        <input type="hidden" id="stu-doc-id" />
+        <div class="row-2">
+          <div class="form-group">
+            <label for="stu-id">Unique Student ID *</label>
+            <input type="text" id="stu-id" class="font-mono" required placeholder="STU-2026-001" />
+          </div>
+          <div class="form-group">
+            <label for="stu-group">Learning Group *</label>
+            <select id="stu-group" required>
+              <option value="">Select Group...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="stu-fullname">Student Full Name *</label>
+          <input type="text" id="stu-fullname" required placeholder="Azizbek Tursunov" />
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label for="stu-phone">Phone Number *</label>
+            <input type="tel" id="stu-phone" required placeholder="+998 90 123 45 67" />
+          </div>
+          <div class="form-group">
+            <label for="stu-photo">Profile Photograph (Optional)</label>
+            <input type="file" id="stu-photo" accept="image/*" />
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="stu-consent" required checked />
+          <span>Parent / guardian privacy consent obtained for student attendance &amp; photo storage.</span>
+        </label>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost modal-close">Cancel</button>
+          <button type="submit" id="stu-submit-btn" class="btn btn-primary">Save Student &amp; Generate QR</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Modal: Student QR Code Card -->
+    <div id="modal-qr-card" class="modal-box glass-panel hidden" style="max-width:440px;">
+      <div class="modal-header no-print">
+        <h3>Student QR Identity Badge</h3>
+        <button type="button" class="icon-btn modal-close" aria-label="Close">✕</button>
+      </div>
+
+      <div id="printable-qr-card" class="qr-id-card">
+        <div class="qr-id-header">
+          <span class="qr-id-brand">ATTENDLY</span>
+          <span id="qr-card-group" class="badge badge-cyan">Group</span>
+        </div>
+        <div id="qr-canvas-container" class="qr-canvas-box"></div>
+        <h4 id="qr-card-name" class="qr-card-name">Student Name</h4>
+        <div id="qr-card-id" class="qr-card-id font-mono">STU-000</div>
+        <p class="qr-card-hint">Scan at entrance terminal for instant attendance</p>
+      </div>
+
+      <div class="modal-footer no-print" style="flex-wrap:wrap; justify-content:center;">
+        <button type="button" id="btn-qr-download" class="btn btn-primary btn-sm">Download PNG</button>
+        <button type="button" id="btn-qr-print" class="btn btn-secondary btn-sm">Print QR Card</button>
+        <button type="button" id="btn-qr-regenerate" class="btn btn-ghost btn-sm">Regenerate Token</button>
+      </div>
+    </div>
+
+    <!-- Modal: Individual Student Profile -->
+    <div id="modal-student-profile" class="modal-box glass-panel hidden" style="max-width:580px;">
+      <div class="modal-header">
+        <h3>Student Profile &amp; Attendance</h3>
+        <button type="button" class="icon-btn modal-close" aria-label="Close">✕</button>
+      </div>
+      <div id="student-profile-body"></div>
+    </div>
+
+    <!-- Modal: Correct Attendance Record (With Audit Trail) -->
+    <div id="modal-edit-attendance" class="modal-box glass-panel hidden" style="max-width:460px;">
+      <div class="modal-header">
+        <h3>Correct Attendance Record</h3>
+        <button type="button" class="icon-btn modal-close" aria-label="Close">✕</button>
+      </div>
+      <form id="edit-attendance-form" class="form-stack">
+        <input type="hidden" id="edit-att-record-id" />
+        <p id="edit-att-student-info" class="muted"></p>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label for="edit-att-status">Attendance Status</label>
+            <select id="edit-att-status" required>
+              <option value="Present">Present</option>
+              <option value="Late">Late</option>
+              <option value="Excused">Excused</option>
+              <option value="Absent">Absent</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edit-att-time">Arrival Time</label>
+            <input type="time" id="edit-att-time" step="1" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-att-reason">Audit Trail Reason *</label>
+          <input type="text" id="edit-att-reason" required placeholder="e.g. Verified manual entry / Parent excuse note" />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost modal-close">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Correction &amp; Log Audit</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Modal: Rename / Assign Students to Group -->
+    <div id="modal-manage-group" class="modal-box glass-panel hidden" style="max-width:520px;">
+      <div class="modal-header">
+        <h3 id="manage-group-title">Manage Group</h3>
+        <button type="button" class="icon-btn modal-close" aria-label="Close">✕</button>
+      </div>
+      <form id="rename-group-form" class="form-stack">
+        <input type="hidden" id="mg-group-id" />
+        <input type="hidden" id="mg-old-name" />
+        <div class="row-2">
+          <div class="form-group">
+            <label for="mg-new-name">Group Name</label>
+            <input type="text" id="mg-new-name" required />
+          </div>
+          <div class="form-group">
+            <label for="mg-teacher">Teacher</label>
+            <input type="text" id="mg-teacher" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-secondary btn-sm">Update Group Details</button>
+      </form>
+
+      <div class="divider"></div>
+      <h4 style="margin-bottom:0.65rem;">Assign Students to This Group</h4>
+      <div id="mg-students-checklist" class="checklist-box"></div>
+    </div>
+  </div>
+</body>
+</html>
