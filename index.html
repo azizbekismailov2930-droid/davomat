@@ -1379,9 +1379,7 @@ select:focus,
 
 /* Floating Humanic Theme Switcher (Dark <-> White Chocolate) */
 .theme-dock {
-  position: fixed;
-  bottom: 1.15rem;
-  left: 1.15rem;
+  position: relative;
   z-index: 85;
   display: inline-flex;
   align-items: center;
@@ -4119,6 +4117,12 @@ document.addEventListener("DOMContentLoaded", bootstrapApplication);
        ========================================================= -->
   <section id="auth-view" class="auth-screen">
     <div class="auth-card glass-panel" style="max-width:490px;">
+      <div style="display:flex; justify-content:flex-end; margin-bottom:0.75rem;">
+        <div class="theme-dock no-print" role="group" aria-label="Theme Switcher">
+          <button type="button" class="theme-dock-btn" data-set-theme="dark">Dark</button>
+          <button type="button" class="theme-dock-btn" data-set-theme="white-chocolate">White Chocolate</button>
+        </div>
+      </div>
       <div class="auth-brand">
         <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230ea5e9%22/%3E%3Cpath%20d%3D%22M18%2034l10%2010%2018-22%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E" alt="Attendly Logo" class="brand-logo-lg" />
         <div>
@@ -4311,6 +4315,10 @@ document.addEventListener("DOMContentLoaded", bootstrapApplication);
         </div>
 
         <div class="topbar-right">
+          <div class="theme-dock no-print" role="group" aria-label="Theme Switcher">
+            <button type="button" class="theme-dock-btn" data-set-theme="dark">Dark</button>
+            <button type="button" class="theme-dock-btn" data-set-theme="white-chocolate">White Chocolate</button>
+          </div>
           <a href="./student.html" target="_blank" rel="noopener" class="btn btn-sm btn-cyan" title="Open Student QR Check-In Portal">
             Student Check-In Portal ↗
           </a>
@@ -5049,10 +5057,6 @@ document.addEventListener("DOMContentLoaded", bootstrapApplication);
       <h4 style="margin-bottom:0.65rem;">Assign Students to This Group</h4>
       <div id="mg-students-checklist" class="checklist-box"></div>
     </div>
-  </div>
-  <div class="theme-dock no-print" role="group" aria-label="Theme Switcher">
-    <button type="button" class="theme-dock-btn" data-set-theme="dark">Dark</button>
-    <button type="button" class="theme-dock-btn" data-set-theme="white-chocolate">White Chocolate</button>
   </div>
   <script>
     (function () {
